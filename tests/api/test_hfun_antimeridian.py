@@ -226,14 +226,16 @@ class TestInputsAcross180(unittest.TestCase):
         np.testing.assert_array_equal(covered, [True, True, True, False])
 
     def test_projected_raster_keeps_its_nodes(self):
-        # 'serial': every MPI rank its own collector
-        hfun = Hfun([self.background, self.utm], hmin=50, hmax=3000,
-                    nprocs=1, method='exact', execution_mode='serial')
-        hfun.add_constant_value(1000, upper_bound=-20)
-        hfun.add_constant_value(300, lower_bound=-20)
-        values = hfun.meshdata().values.ravel()
-        # land is only in the projected raster (east of 180)
-        self.assertGreater(np.sum(values == 300), 100)
+        for method in ('exact', 'fast'):
+            # 'serial': every MPI rank its own collector
+            hfun = Hfun([self.background, self.utm], hmin=50, hmax=3000,
+                        nprocs=1, method=method, execution_mode='serial')
+            hfun.add_constant_value(1000, upper_bound=-20)
+            hfun.add_constant_value(300, lower_bound=-20)
+            values = hfun.meshdata().values.ravel()
+            with self.subTest(method=method):
+                # land is only in the projected raster (east of 180)
+                self.assertGreater(np.sum(values == 300), 100)
 
     def test_mesh_input_has_priority(self):
         msh = utils.create_rectangle_mesh(

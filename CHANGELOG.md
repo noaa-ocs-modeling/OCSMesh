@@ -104,6 +104,10 @@ follow [Semantic Versioning](https://semver.org/).
   east of 180. Each input's size function, and the composites' clip
   shapes, are now in the domain's longitude convention, and footprints
   meet points in either convention.
+- The `fast` method failed for rasters in a projected CRS: the big
+  raster's pixel size was the raster's pixel size scaled as if it were
+  in degrees, which gave a big raster one row tall. The pixel size is
+  now scaled from the raster's own CRS.
 - `Raster.resample` raised for any `resampling_method` passed to it; it
   now takes a `Resampling` member or name, leaves nodata pixels out when
   combining pixels and keeps the raster's extent.

@@ -4147,13 +4147,16 @@ class HfunCollector(BaseHfun):
 
         worst_res = 0
         for hfun_in in rast_hfun_list:
+            # Pixel size in the big raster's CRS: the raster's own
+            # pixel size (in its own CRS units, degrees or metres)
+            # scaled by the ratio of its extent in the two CRSs.
             bnd1 = hfun_in.get_bbox(crs=utm_crs).bounds
             dim1 = np.max([bnd1[2] - bnd1[0], bnd1[3] - bnd1[1]])
-            bnd2 = hfun_in.get_bbox(crs='EPSG:4326').bounds
+            bnd2 = hfun_in.get_bbox(crs=hfun_in.raster.crs).bounds
             dim2 = np.max([bnd2[2] - bnd2[0], bnd2[3] - bnd2[1]])
             ratio = dim1 / dim2
-            pixel_size_x = hfun_in.raster.src.transform[0] * ratio
-            pixel_size_y = -hfun_in.raster.src.transform[4] * ratio
+            pixel_size_x = abs(hfun_in.raster.src.transform[0]) * ratio
+            pixel_size_y = abs(hfun_in.raster.src.transform[4]) * ratio
 
             worst_res = np.max([worst_res, pixel_size_x, pixel_size_y])
 
