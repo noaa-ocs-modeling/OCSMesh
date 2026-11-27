@@ -385,3 +385,207 @@ def bounds_lon_center(bounds) -> float:
 
     west, east = sorted((float(bounds[0]), float(bounds[2])))
     return (west + east) / 2.0
+
+
+# ---------------------------------------------------------------------
+# Longitude convention of a domain
+# ---------------------------------------------------------------------
+#
+# A domain's geographic intermediate results (meshdata of each input,
+# the footprints and clip shapes of the composites, the output mesh)
+# are written in one convention, chosen so that the domain does not
+# cross its seam: 0-360 for a domain crossing 180, -180..180 for one
+# crossing 0.
+
+ZERO_360 = '0-360'
+PM_180 = '-180..180'
+LON_CONVENTIONS = (AUTO, ZERO_360, PM_180)
+
+_LON_ALIASES = {
+    '0-360': ZERO_360, '0..360': ZERO_360, '0_360': ZERO_360,
+    '360': ZERO_360,
+    '-180..180': PM_180, '-180-180': PM_180, '-180_180': PM_180,
+    '180': PM_180,
+}
+
+
+def check_lon_convention(lon_convention) -> str:
+    """``lon_convention`` validated: 'auto', '0-360' or '-180..180'
+    (None gives 'auto')."""
+
+    if lon_convention is None:
+        return AUTO
+    if isinstance(lon_convention, str):
+        key = lon_convention.strip().lower()
+        if key == AUTO:
+            return AUTO
+        if key in _LON_ALIASES:
+            return _LON_ALIASES[key]
+    raise ValueError(
+        f"lon_convention must be one of {LON_CONVENTIONS}, got "
+        f"{lon_convention!r}")
+
+
+def lon_min_of(lon_convention: str) -> float:
+    """Start of the longitude range of '0-360' (0) or '-180..180'
+    (-180)."""
+
+    convention = check_lon_convention(lon_convention)
+    if convention == AUTO:
+        raise ValueError("lon_convention 'auto' has no range; pick it first")
+    return 0.0 if convention == ZERO_360 else -180.0
+
+
+def wrap_to(lon, lon_min: float):
+    """Longitudes put in ``[lon_min, lon_min + 360]``. Longitudes already
+    there are returned exactly as they are (both ends included)."""
+
+    return wrap_lon_near(lon, lon_min + 180.0)
+
+
+def wrap_meshdata(meshdata, lon_min: float) -> None:
+    """Longitudes of ``meshdata`` (geographic) put in
+    ``[lon_min, lon_min + 360]``, in place."""
+
+    coords = np.asarray(meshdata.coords)
+    if coords.size == 0:
+        return
+    meshdata.coords = np.column_stack(
+        [wrap_to(coords[:, 0], lon_min), coords[:, 1]])
+
+
+def wrap_geometry(geom, lon_min: float):
+    """Each vertex of ``geom`` (geographic) put in
+    ``[lon_min, lon_min + 360]``: for shapes that come back from PROJ
+    in -180..180, in a domain that does not cross its seam."""
+
+    if geom is None or geom.is_empty:
+        return geom
+
+    def _wrap(xy):
+        return np.column_stack([wrap_to(xy[:, 0], lon_min), xy[:, 1]])
+    return shapely.transform(geom, _wrap)
+
+
+def to_convention(geom, lon_min: float):
+    """``geom`` with each part shifted by a multiple of 360 so that the
+    centre of its bounds is in ``[lon_min, lon_min + 360]`` (parts are
+    moved whole; see ``align_geometry``)."""
+
+    return align_geometry(geom, lon_min + 180.0)
+
+
+def bounds_to_convention(bounds, lon_min: float) -> Tuple[float, ...]:
+    """Geographic ``bounds`` (``x0 <= x1``) shifted by a multiple of 360
+    so that their centre is in ``[lon_min, lon_min + 360]``."""
+
+    x0, y0, x1, y1 = (float(b) for b in bounds)
+    x0, x1 = sorted((x0, x1))
+    center = (x0 + x1) / 2.0
+    shift = float(wrap_to(center, lon_min)) - center
+    return x0 + shift, y0, x1 + shift, y1
+
+
+def lon_gap(intervals) -> Optional[Tuple[float, float]]:
+    """``(start, end)``: the largest arc of longitude no interval
+    covers, with ``start`` in 0..360 and ``end > start``; None when
+    the intervals cover the whole circle.
+
+    ``intervals`` are ``(west, east)`` with ``east >= west``, in any
+    convention (``(170, 200)`` and ``(-190, -160)`` are the same arc).
+    """
+
+    arcs = []
+    for west, east in intervals:
+        width = float(east) - float(west)
+        if width >= 360.0:
+            return None
+        start = float(wrap_lon(west, 0.0))
+        arcs.append([start, start + max(width, 0.0)])
+    if not arcs:
+        return None
+    arcs.sort()
+    merged = [arcs[0]]
+    for start, end in arcs[1:]:
+        if start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    # The last arc may run past 360 into the first ones
+    while len(merged) > 1 and merged[-1][1] >= merged[0][0] + 360.0:
+        merged[-1][1] = max(merged[-1][1], merged[0][1] + 360.0)
+        merged.pop(0)
+    gaps = [(merged[i][1], merged[i + 1][0]) for i in range(len(merged) - 1)]
+    gaps.append((merged[-1][1], merged[0][0] + 360.0))
+    start, end = max(gaps, key=lambda g: g[1] - g[0])
+    if end - start <= 0.0:
+        return None
+    shift = float(wrap_lon(start, 0.0)) - start
+    return start + shift, end + shift
+
+
+def _in_arc(lon: float, arc: Tuple[float, float]) -> bool:
+    start, end = arc
+    return (lon - start) % 360.0 <= end - start
+
+
+def pick_lon_convention(bounds_list, lon_convention='auto') -> str:
+    """The longitude convention of a domain: '0-360' or '-180..180'.
+
+    Parameters
+    ----------
+    bounds_list : iterable of (west, south, east, north)
+        Geographic extents of the domain's inputs (``west <= east``,
+        in either convention). Global inputs (360° wide) are left out
+        of the decision.
+    lon_convention : 'auto', '0-360' or '-180..180', default='auto'
+        An explicit convention is returned as it is.
+
+    With 'auto', the largest arc of longitude no input covers is
+    outside the domain. A domain crossing 180° gets '0-360', one
+    crossing 0 gets '-180..180'. A domain crossing neither (or both,
+    or covering the whole circle) keeps its inputs' own convention:
+    '0-360' when any of them reaches past 180, else '-180..180'.
+    """
+
+    convention = check_lon_convention(lon_convention)
+    if convention != AUTO:
+        return convention
+    rows = [tuple(float(v) for v in b) for b in bounds_list]
+    rows = [(min(r[0], r[2]), max(r[0], r[2])) for r in rows
+            if np.all(np.isfinite(r))]
+    own = ZERO_360 if any(east > 180.0 for _, east in rows) else PM_180
+    gap = lon_gap([r for r in rows if r[1] - r[0] < 360.0])
+    if gap is None:
+        _logger.debug(f"lon_convention: no gap, inputs' own ({own})")
+        return own
+    gap_180, gap_0 = _in_arc(180.0, gap), _in_arc(0.0, gap)
+    if gap_180 and not gap_0:
+        convention = PM_180
+        why = "domain crosses 0°"
+    elif gap_0 and not gap_180:
+        convention = ZERO_360
+        why = "domain crosses 180°"
+    else:
+        convention = own
+        why = ("inputs' own convention" if gap_0
+               else "domain crosses both 0° and 180°: inputs' own convention")
+    lo, hi = gap[1], gap[0] + 360.0
+    lo = float(wrap_to(lo, lon_min_of(convention)))
+    _logger.info(
+        f"lon_convention: {convention} ({why}; inputs span "
+        f"{lo:.2f}..{lo + hi - gap[1]:.2f})")
+    return convention
+
+
+def points_bounds(lon, lat) -> Tuple[float, float, float, float]:
+    """Bounds of geographic points, ``west <= east``: their own
+    min/max, or the shortest arc holding them when that spans more
+    than 180° (points on both sides of 180 in -180..180)."""
+
+    lon = np.asarray(lon, dtype=float).ravel()
+    lat = np.asarray(lat, dtype=float).ravel()
+    west, east = float(lon.min()), float(lon.max())
+    if east - west > 180.0:
+        west, east = lon_arc(lon)
+    return west, float(lat.min()), east, float(lat.max())
