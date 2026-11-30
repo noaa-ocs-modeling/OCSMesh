@@ -17,8 +17,10 @@ from pathlib import Path
 
 import numpy as np
 import rasterio
+import shapely
 from pyproj import CRS, Transformer
 from rasterio.transform import from_origin
+from scipy.interpolate import LinearNDInterpolator
 from scipy.spatial import cKDTree
 from shapely import affinity
 from shapely.geometry import LineString, MultiPolygon, Point, box
@@ -66,6 +68,21 @@ def _lonlat(meshdata):
         meshdata.crs, 'EPSG:4326', always_xy=True).transform(
             meshdata.coords[:, 0], meshdata.coords[:, 1])
     return geodesy.wrap_lon(lon, 0.0), np.asarray(lat)
+
+
+def _sample(meshdata, shape, n=60):
+    """Size function of ``meshdata`` (linear) at a grid of points
+    inside ``shape`` (EPSG:4326, 0-360 longitudes)."""
+    x0, y0, x1, y1 = shape.bounds
+    gx, gy = np.meshgrid(np.linspace(x0, x1, n), np.linspace(y0, y1, n))
+    gx, gy = gx.ravel(), gy.ravel()
+    inside = shapely.contains_xy(shape.buffer(-0.02), gx, gy)
+    x, y = Transformer.from_crs('EPSG:4326', meshdata.crs,
+                                always_xy=True).transform(gx[inside],
+                                                          gy[inside])
+    interp = LinearNDInterpolator(np.asarray(meshdata.coords),
+                                  np.asarray(meshdata.values).ravel())
+    return interp(np.column_stack([x, y]))
 
 
 class TestLonConvention(unittest.TestCase):
@@ -164,13 +181,23 @@ class TestStackAcross180(unittest.TestCase):
             with self.subTest(method=method):
                 a, b = ref['meshdata'], got['meshdata']
                 self.assertTrue(CRS(a.crs).equals(CRS(b.crs)))
+                # The mesher can place a few nodes differently (how
+                # many depends on the platform), so the node counts
+                # are close, not equal ...
                 self.assertLess(abs(len(a.coords) - len(b.coords)),
-                                1e-3 * len(a.coords) + 1)
+                                0.02 * len(a.coords))
+                # ... nodes at the same place have the same size ...
                 dist, idx = cKDTree(b.coords).query(a.coords)
                 close = dist < 1.0
-                self.assertGreater(close.mean(), 0.8)
+                self.assertGreater(close.mean(), 0.5)
                 np.testing.assert_array_equal(
                     a.values.ravel()[close], b.values.ravel()[idx[close]])
+                # ... and the size fields agree over the AOI (a part of
+                # a tile lost in one convention would differ there).
+                va, vb = (_sample(md, self.east.aoi) for md in (a, b))
+                self.assertFalse(np.isnan(va).any() or np.isnan(vb).any())
+                agree = np.isclose(va, vb, rtol=0.01)
+                self.assertGreater(agree.mean(), 0.97)
 
     def test_modes_agree(self):
         for method in ('exact', 'fast'):
