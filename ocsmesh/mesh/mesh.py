@@ -115,6 +115,7 @@ class EuclideanMesh(BaseMesh):
             overwrite: bool = False,
             format : Literal['grd', '2dm', 'msh', 'vtk'] = 'grd', # pylint: disable=W0622
             sort_open_boundaries: bool = True,
+            lon_convention: Union[str, None] = 'auto',
             ) -> None:
         """Export the mesh object to the disk
 
@@ -132,6 +133,11 @@ class EuclideanMesh(BaseMesh):
             of the same size keep their order. The boundaries of the
             mesh object are not changed. False writes them in the order
             of ``mesh.boundaries``.
+        lon_convention : {'auto', '0-360', '-180..180'} or None
+            Longitudes written (files are in EPSG:4326). 'auto': a mesh
+            across 180 is written in 0-360, so its elements do not
+            straddle the seam; other meshes as they are. None writes
+            the longitudes PROJ gives (-180..180).
 
         Returns
         -------
@@ -148,7 +154,7 @@ class EuclideanMesh(BaseMesh):
             raise IOError(
                 f'File {str(path)} exists and overwrite is not True.')
         if format == 'grd':
-            grd_dict = utils.meshdata_to_grd(self.meshdata)
+            grd_dict = utils.meshdata_to_grd(self.meshdata, lon_convention)
             if self._boundaries and self._boundaries.data:
                 bnds = self._boundaries.data
                 if sort_open_boundaries and bnds.get(None):
@@ -161,7 +167,8 @@ class EuclideanMesh(BaseMesh):
             grd.write(grd_dict, path, overwrite)
 
         elif format == '2dm':
-            sms2dm.writer(utils.meshdata_to_2dm(self.meshdata), path, overwrite)
+            sms2dm.writer(utils.meshdata_to_2dm(
+                self.meshdata, lon_convention), path, overwrite)
 
         else:
             raise ValueError(f'Unhandled format {format}.')

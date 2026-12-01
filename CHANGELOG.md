@@ -23,6 +23,10 @@ follow [Semantic Versioning](https://semver.org/).
   longitude none of them covers is outside the domain): `'0-360'` for a
   domain crossing 180°, `'-180..180'` for one crossing 0, else the
   inputs' own convention. Read back as `hfun.lon_convention`.
+- `lon_convention` on `Geom`/`GeomCollector` (same rule) and on
+  `MeshDriver` (taken from `geom`/`hfun`, which must agree); `Mesh.write`,
+  `utils.reproject` and `utils.merge_meshdata` take it too. An explicit
+  convention whose seam the domain crosses warns.
 - Distributed size function computation: `Hfun(..., execution_mode=...)`
   (or the `execution_mode` property) with `'serial'`, `'parallel'`
   (multiprocessing Pool, `nprocs` workers) and `'mpi'` (one rank per
@@ -104,6 +108,16 @@ follow [Semantic Versioning](https://semver.org/).
   east of 180. Each input's size function, and the composites' clip
   shapes, are now in the domain's longitude convention, and footprints
   meet points in either convention.
+- Geometry and meshes of domains across 180°: DEMs in mixed longitude
+  conventions gave a domain polygon in pieces spanning the globe (and a
+  mesh missing those parts); a DEM in a projected CRS across 180 gave a
+  polygon around the globe, and with DEMs in degrees GDAL failed to warp
+  it ("Cannot invert geotransform"); a mesh input in -180..180 across
+  180 and a `base_shape` split at 180 were not joined. The domain
+  polygon is now built in the domain's convention. Meshes written in
+  EPSG:4326 (`Mesh.write`) across 180 had elements 360° wide; they are
+  now written in 0-360 (`lon_convention='auto'`). `merge_meshdata` of
+  meshes across 180 dropped most of the lower-priority mesh.
 - The `fast` method failed for rasters in a projected CRS: the big
   raster's pixel size was the raster's pixel size scaled as if it were
   in degrees, which gave a big raster one row tall. The pixel size is

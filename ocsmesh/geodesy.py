@@ -31,6 +31,7 @@ crossing 180° get the right UTM zone and projection.
 """
 
 import logging
+import warnings
 from typing import Optional, Tuple, Union
 
 import numpy as np
@@ -549,13 +550,20 @@ def pick_lon_convention(bounds_list, lon_convention='auto') -> str:
     """
 
     convention = check_lon_convention(lon_convention)
-    if convention != AUTO:
-        return convention
     rows = [tuple(float(v) for v in b) for b in bounds_list]
     rows = [(min(r[0], r[2]), max(r[0], r[2])) for r in rows
             if np.all(np.isfinite(r))]
-    own = ZERO_360 if any(east > 180.0 for _, east in rows) else PM_180
     gap = lon_gap([r for r in rows if r[1] - r[0] < 360.0])
+    if convention != AUTO:
+        seam = 0.0 if convention == ZERO_360 else 180.0
+        if gap is not None and not _in_arc(seam, gap):
+            warnings.warn(
+                f"lon_convention={convention!r}: the domain crosses "
+                f"{seam:g}°, where this convention splits longitudes; "
+                f"geometry and meshes there are split in two. Use "
+                f"lon_convention='auto'.")
+        return convention
+    own = ZERO_360 if any(east > 180.0 for _, east in rows) else PM_180
     if gap is None:
         _logger.debug(f"lon_convention: no gap, inputs' own ({own})")
         return own
@@ -589,3 +597,48 @@ def points_bounds(lon, lat) -> Tuple[float, float, float, float]:
     if east - west > 180.0:
         west, east = lon_arc(lon)
     return west, float(lat.min()), east, float(lat.max())
+
+
+def geographic_bounds(crs, bounds) -> Tuple[float, float, float, float]:
+    """``bounds`` in ``crs`` as EPSG:4326 bounds with ``west <= east``
+    (east past 180 for bounds across 180), from densified edges."""
+
+    # pylint: disable=import-outside-toplevel
+    from rasterio.warp import transform_bounds
+
+    if CRS.from_user_input(crs).equals(CRS.from_epsg(4326)):
+        west, east = sorted((float(bounds[0]), float(bounds[2])))
+        south, north = sorted((float(bounds[1]), float(bounds[3])))
+        return west, south, east, north
+    west, south, east, north = transform_bounds(
+        crs, 'EPSG:4326', *bounds, densify_pts=21)
+    if east < west:
+        # rasterio gives west > east for bounds across 180
+        east += 360.0
+    return west, south, east, north
+
+
+def lonlat_of(coords, crs):
+    """``(lon, lat)`` of ``coords`` (N x 2) given in ``crs`` (EPSG:4326
+    when None)."""
+
+    # pylint: disable=import-outside-toplevel
+    from pyproj import Transformer
+
+    coords = np.asarray(coords, dtype=float)
+    if crs is not None and not CRS.from_user_input(crs).equals(
+            CRS.from_epsg(4326)):
+        return Transformer.from_crs(
+            crs, 'EPSG:4326', always_xy=True).transform(
+                coords[:, 0], coords[:, 1])
+    return coords[:, 0], coords[:, 1]
+
+
+def geometry_bounds_list(geom, crs) -> list:
+    """EPSG:4326 bounds of each part of ``geom`` (in ``crs``), for
+    ``pick_lon_convention``."""
+
+    if geom is None or geom.is_empty:
+        return []
+    return [geographic_bounds(crs, part.bounds)
+            for part in shapely.get_parts(geom)]

@@ -12,19 +12,22 @@ about the details of merging the output polygons taken from each DEM.
 
 import os
 import logging
+from copy import deepcopy
 import warnings
 import tempfile
 from numbers import Number
 from pathlib import Path
 from typing import Union, Tuple, Optional, Iterable, List, Any
 
+import numpy as np
 import pandas as pd
 import geopandas as gpd
 from pyproj import CRS, Transformer
-from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry import MultiPolygon, Polygon, GeometryCollection
 from shapely import ops
 from shapely.validation import explain_validity
 
+from ocsmesh import geodesy
 from ocsmesh.mesh import Mesh
 from ocsmesh.mesh.base import BaseMesh
 from ocsmesh.raster import Raster
@@ -94,7 +97,8 @@ class GeomCollector(BaseGeom):
             overlap: Optional[int] = None,
             verbosity: int = 0,
             base_shape: Optional[Union[Polygon, MultiPolygon]] = None,
-            base_shape_crs: Union[str, CRS] = 'EPSG:4326'
+            base_shape_crs: Union[str, CRS] = 'EPSG:4326',
+            lon_convention: Optional[str] = 'auto',
             ) -> None:
         """Initialize geometry collector object
 
@@ -135,6 +139,14 @@ class GeomCollector(BaseGeom):
             code.
         base_shape_crs: str or CRS, default='EPSG:4326'
             CRS of the input `base_shape`.
+        lon_convention : {'auto', '0-360', '-180..180'}, default='auto'
+            Longitudes of the geometry (``get_multipolygon``). 'auto'
+            decides from the extents of the inputs (DEMs, meshes,
+            ``base_shape``, ``base_mesh``), as ``Hfun`` does: a domain
+            crossing 180° gets '0-360' (one polygon across 180, no false
+            boundary there), one crossing 0 '-180..180', and other
+            domains keep their inputs' own convention. Inputs in either
+            convention are accepted. Read back as ``lon_convention``.
         """
 
         # TODO: Like hfun collector and ops, later move the geom
@@ -176,6 +188,7 @@ class GeomCollector(BaseGeom):
         # TODO: CRS considerations -- geom combine doesn't necessarily
         # return EPSG:4326 (unlike hfun collector)
         self._crs = 'EPSG:4326'
+        lon_convention = geodesy.check_lon_convention(lon_convention)
 
         for in_item in in_list:
             # Add supports(ext) to each hfun type?
@@ -248,6 +261,39 @@ class GeomCollector(BaseGeom):
 
             self._geom_list.append(geom) # pylint: disable=E0606
 
+        self._lon_convention = geodesy.pick_lon_convention(
+            self._input_lonlat_bounds(), lon_convention)
+        self._lon_min = geodesy.lon_min_of(self._lon_convention)
+
+    def _input_lonlat_bounds(self) -> List[Tuple[float, ...]]:
+        """EPSG:4326 extents of the inputs (``west <= east``), for the
+        longitude convention."""
+
+        bounds = []
+        for geom in self._geom_list:
+            raster = getattr(geom, 'raster', geom)
+            if isinstance(raster, Raster):
+                bounds.append(geodesy.geographic_bounds(
+                    raster.crs, raster.src.bounds))
+            elif isinstance(geom, MeshGeom):
+                bounds.append(geodesy.points_bounds(
+                    *geodesy.lonlat_of(geom.mesh.coord, geom.crs)))
+            elif geom.crs is not None:
+                bounds.extend(geodesy.geometry_bounds_list(
+                    geom.get_multipolygon(), geom.crs))
+        if self._base_mesh is not None:
+            bounds.append(geodesy.points_bounds(*geodesy.lonlat_of(
+                self._base_mesh.coord, self._base_mesh.crs)))
+        bounds.extend(geodesy.geometry_bounds_list(
+            self._base_shape, self._base_shape_crs))
+        return bounds
+
+    @property
+    def lon_convention(self) -> str:
+        """'0-360' or '-180..180': longitudes of the geometry (see the
+        ``lon_convention`` argument)."""
+        return self._lon_convention
+
 
     def get_multipolygon(self, **kwargs: Any) -> MultiPolygon:
         """Returns the `shapely` representation of the geometry
@@ -300,6 +346,15 @@ class GeomCollector(BaseGeom):
                         self._base_shape_crs, epsg4326, always_xy=True)
                     base_multipoly = ops.transform(
                             transformer.transform, base_multipoly)
+                    # PROJ gives -180..180: each vertex back in the
+                    # domain's convention
+                    base_multipoly = geodesy.wrap_geometry(
+                        base_multipoly, self._lon_min)
+                else:
+                    # parts given in either convention (or split at
+                    # 180) are moved whole
+                    base_multipoly = geodesy.to_convention(
+                        base_multipoly, self._lon_min)
 
             elif self._base_mesh:
                 # TODO: Make sure all calcs are in EPSG:4326
@@ -321,6 +376,12 @@ class GeomCollector(BaseGeom):
                 )
 
             mp = gdf.union_all()
+            if isinstance(mp, GeometryCollection):
+                # polygons touching along a line (e.g. both sides of
+                # 180) can leave lines or points next to them
+                mp = ops.unary_union(
+                    [g for g in mp.geoms
+                     if isinstance(g, (Polygon, MultiPolygon))])
             if isinstance(mp, Polygon):
                 mp = MultiPolygon([mp])
 
@@ -594,7 +655,7 @@ class GeomCollector(BaseGeom):
             None, base_multipoly, False,
             zmin, zmax,
             self._chunk_size, self._overlap,
-            self._nprocs)
+            self._nprocs, lon_min=self._lon_min)
 
         return geom_path
 
@@ -629,11 +690,20 @@ class GeomCollector(BaseGeom):
 
             crs = geom.crs
             multipoly = self._get_valid_multipolygon(
-                    geom.get_multipolygon())
+                    self._nonraster_multipolygon(geom))
             gdf_non_raster = gpd.GeoDataFrame(
                     {'geometry': multipoly.geoms}, crs=crs)
             if crs != CRS.from_user_input("EPSG:4326"):
                 gdf_non_raster = gdf_non_raster.to_crs("EPSG:4326")
+                # PROJ gives -180..180: vertices back in the domain's
+                # convention
+                gdf_non_raster = gdf_non_raster.set_geometry(
+                    [geodesy.wrap_geometry(g, self._lon_min)
+                     for g in gdf_non_raster.geometry])
+            else:
+                gdf_non_raster = gdf_non_raster.set_geometry(
+                    [geodesy.to_convention(g, self._lon_min)
+                     for g in gdf_non_raster.geometry])
 
             # TODO: Clip using base_multipoly?
 
@@ -642,6 +712,23 @@ class GeomCollector(BaseGeom):
             feather_files.append(geom_path)
 
         return feather_files
+
+    def _nonraster_multipolygon(self, geom):
+        """Polygon of a non-raster input. A mesh in geographic
+        coordinates is outlined with its longitudes in the domain's
+        convention first, so elements across 180 in -180..180 do not
+        span the globe."""
+
+        if isinstance(geom, MeshGeom) and geom.crs is not None \
+                and CRS.from_user_input(geom.crs).is_geographic:
+            mesh = deepcopy(geom.mesh)
+            coords = mesh.coord
+            wrapped = geodesy.wrap_to(coords[:, 0], self._lon_min)
+            if not np.array_equal(wrapped, coords[:, 0]):
+                mesh.meshdata.coords = np.column_stack(
+                    [wrapped, coords[:, 1]])
+                return MeshGeom(mesh).get_multipolygon()
+        return geom.get_multipolygon()
 
     def _extract_features(
             self,
@@ -729,13 +816,20 @@ class GeomCollector(BaseGeom):
                 if crs != CRS.from_user_input("EPSG:4326"):
                     gdf_patch = gdf_patch.to_crs("EPSG:4326")
                 combine_poly = MultiPolygon(list(gdf_patch.geometry))
+                if crs != CRS.from_user_input("EPSG:4326"):
+                    # PROJ gave -180..180: each vertex
+                    combine_poly = geodesy.wrap_geometry(
+                        combine_poly, self._lon_min)
+                else:
+                    combine_poly = geodesy.to_convention(
+                        combine_poly, self._lon_min)
             geom_path = out_path / f'patch_{os.getpid()}_{e}.feather'
             combine_geometry(
                 patch_raster_files, geom_path, "feather",
                 None, combine_poly, True,
                 patch_zmin, patch_zmax,
                 self._chunk_size, self._overlap,
-                self._nprocs)
+                self._nprocs, lon_min=self._lon_min)
 
             if geom_path.is_file():
                 feather_files.append(geom_path)
