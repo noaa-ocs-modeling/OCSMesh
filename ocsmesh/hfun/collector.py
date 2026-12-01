@@ -1726,15 +1726,15 @@ class HfunCollector(BaseHfun):
 
             self._hfun_list.append(hfun) # pylint: disable=E0606
 
-        # Decided on rank 0, from the size functions it built
-        if is_mpi_worker:
-            lon_convention = None
-        else:
-            lon_convention = geodesy.pick_lon_convention(
-                self._input_lonlat_bounds(), lon_convention)
-        if self._shared_ranks:
-            lon_convention = _get_mpi().COMM_WORLD.bcast(
-                lon_convention, root=0)
+        # Decided from the size functions this process holds. Ranks
+        # sharing the collector need no collective call for it: rank 0
+        # holds every input, and its choice goes to the workers with
+        # each task ('lon_min'). (A collective here also made the ranks
+        # start their work in step, which exposed a race on the shared
+        # work directory when a shared collector is switched to
+        # 'serial' or 'parallel'.)
+        lon_convention = geodesy.pick_lon_convention(
+            self._input_lonlat_bounds(), lon_convention)
         self._lon_convention = lon_convention
         self._lon_min = geodesy.lon_min_of(lon_convention)
 
@@ -1763,7 +1763,8 @@ class HfunCollector(BaseHfun):
     @property
     def lon_convention(self) -> str:
         """'0-360' or '-180..180': longitudes of the geographic
-        intermediate results (see the ``lon_convention`` argument)."""
+        intermediate results (see the ``lon_convention`` argument).
+        Under MPI, rank 0's is the one used for the domain."""
         return self._lon_convention
 
 
