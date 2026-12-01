@@ -59,6 +59,33 @@ zone or fitted projection in either convention. Bounds that cannot be
 longitudes and latitudes, or that span more than 180° of longitude,
 raise an error instead of computing in degrees.
 
+Longitude convention
+--------------------
+
+``Hfun(..., lon_convention='auto')`` sets the longitudes of the
+collector's geographic intermediate results: each input's size function
+before compositing, and the footprints and clip shapes that resolve
+overlaps between inputs. Inputs in either convention are accepted
+whatever it is.
+
+``'auto'`` (default)
+    Decided from the extents of the inputs (DEMs, meshes,
+    ``base_shape``, ``base_mesh``): the largest arc of longitude none of
+    them covers is outside the domain. A domain crossing 180° works in
+    ``'0-360'``, one crossing 0 in ``'-180..180'``, and any other keeps
+    its inputs' own convention (``'0-360'`` when one of them reaches past
+    180). Global inputs are left out of the decision. The choice is
+    logged and can be read back as ``hfun.lon_convention``.
+``'0-360'`` or ``'-180..180'``
+    That convention.
+
+.. code-block:: python
+
+    hfun = ocsmesh.Hfun(['ak_190.tif', 'ak_split_-179.tif'], hmin=100,
+                        hmax=10000)
+    hfun.lon_convention     # '0-360': the DEMs cross 180
+
 .. automodule:: ocsmesh.geodesy
     :members: pick_metric_crs, check_metric_crs, estimate_bounds_utm,
-              scale_error, lon_arc
+              scale_error, lon_arc, pick_lon_convention,
+              check_lon_convention

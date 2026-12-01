@@ -17,6 +17,12 @@ follow [Semantic Versioning](https://semver.org/).
   stereographic): e.g. Alaska 5.0% -> 0.9%, US Atlantic coast 7.0% ->
   2.6%. Refinements keep the UTM zone of each window. An explicit CRS
   (e.g. `'EPSG:3338'`) is used for every step, in the workers too.
+- `lon_convention='auto' | '0-360' | '-180..180'` on `Hfun`/`HfunCollector`:
+  longitudes of the collector's geographic intermediate results. With
+  `'auto'` it is decided from the inputs' extents (the largest arc of
+  longitude none of them covers is outside the domain): `'0-360'` for a
+  domain crossing 180°, `'-180..180'` for one crossing 0, else the
+  inputs' own convention. Read back as `hfun.lon_convention`.
 - Distributed size function computation: `Hfun(..., execution_mode=...)`
   (or the `execution_mode` property) with `'serial'`, `'parallel'`
   (multiprocessing Pool, `nprocs` workers) and `'mpi'` (one rank per
@@ -90,6 +96,18 @@ follow [Semantic Versioning](https://semver.org/).
   The `exact` composite keeps the nodes of 0-360 rasters, the `fast`
   composite keeps their part east of 180, and detected channels stay
   in their raster's longitude convention.
+- Composite size functions of domains across 180°: the `fast` method
+  failed for DEMs in different longitude conventions (a big raster
+  360° wide); a raster in a projected CRS across 180 lost all its nodes
+  in the `exact` composite (its footprint spanned the globe the wrong
+  way); a mesh input across 180 did not hide lower-priority DEM nodes
+  east of 180. Each input's size function, and the composites' clip
+  shapes, are now in the domain's longitude convention, and footprints
+  meet points in either convention.
+- The `fast` method failed for rasters in a projected CRS: the big
+  raster's pixel size was the raster's pixel size scaled as if it were
+  in degrees, which gave a big raster one row tall. The pixel size is
+  now scaled from the raster's own CRS.
 - `Raster.resample` raised for any `resampling_method` passed to it; it
   now takes a `Resampling` member or name, leaves nodata pixels out when
   combining pixels and keeps the raster's extent.

@@ -26,6 +26,7 @@ from typing import Callable, Dict, List, Optional, Sequence
 import numpy as np
 import rasterio
 from rasterio.transform import from_origin
+from shapely import affinity
 from shapely.geometry import Point, Polygon
 
 NODATA = -99999.0
@@ -66,6 +67,7 @@ class MultiTileStack:
     aoi: Polygon
     tmpdir: Path
     by_name: Dict[str, str] = field(default_factory=dict)
+    lon_offset: float = 0.0
 
     def without(self, *names: str) -> List[str]:
         return [p for s, p in zip(self.specs, self.paths) if s.name not in names]
@@ -123,26 +125,51 @@ def write_tile(path: Path, spec: TileSpec,
     return path
 
 
+def shift_spec(spec: TileSpec, dx: float) -> TileSpec:
+    x0, y0, x1, y1 = spec.bounds
+    return TileSpec(spec.name, spec.res, (x0 + dx, y0, x1 + dx, y1),
+                    spec.nodata_border_px, spec.all_nodata,
+                    spec.declare_nodata)
+
+
 def build_stack(out_dir: Optional[Path] = None, scale: float = 1.0,
                 include_empty: bool = True,
                 background_declares_nodata: bool = True,
-                depth_fn: Callable = bathymetry) -> MultiTileStack:
-    """Write the stack on rank 0 and share it with every MPI rank."""
+                depth_fn: Callable = bathymetry,
+                lon_offset: float = 0.0,
+                mixed: bool = False) -> MultiTileStack:
+    """Write the stack on rank 0 and share it with every MPI rank.
+
+    ``lon_offset`` moves the stack (tiles, bathymetry and AOI) east by
+    that many degrees, e.g. 179.6 puts it across 180 in 0-360
+    longitudes. ``mixed`` writes the tiles entirely east of 180 in
+    -180..180 longitudes instead (the others stay in 0-360).
+    """
     comm = mpi_comm()
     rank = comm.Get_rank() if comm is not None else 0
     specs = default_specs(scale, include_empty, background_declares_nodata)
+    shifts = []
+    for spec in specs:
+        dx = lon_offset
+        if mixed and spec.bounds[0] + lon_offset >= 180.0:
+            dx -= 360.0
+        shifts.append(dx)
+    specs = [shift_spec(s, dx) for s, dx in zip(specs, shifts)]
     tmpdir = None
     if rank == 0:
         tmpdir = Path(out_dir) if out_dir else Path(tempfile.mkdtemp(prefix='multitile_'))
         tmpdir.mkdir(parents=True, exist_ok=True)
-        for spec in specs:
-            write_tile(tmpdir / f'{spec.name}.tif', spec, depth_fn)
+        for spec, dx in zip(specs, shifts):
+            write_tile(tmpdir / f'{spec.name}.tif', spec,
+                       lambda x, y, dx=dx: depth_fn(x - dx, y))
     if comm is not None:
         tmpdir = comm.bcast(tmpdir, root=0)
     paths = [str(tmpdir / f'{s.name}.tif') for s in specs]
-    return MultiTileStack(paths=paths, specs=specs, aoi=default_aoi(),
+    return MultiTileStack(paths=paths, specs=specs,
+                          aoi=affinity.translate(default_aoi(), lon_offset),
                           tmpdir=tmpdir,
-                          by_name={s.name: p for s, p in zip(specs, paths)})
+                          by_name={s.name: p for s, p in zip(specs, paths)},
+                          lon_offset=lon_offset)
 
 
 def cleanup(stack: MultiTileStack) -> None:

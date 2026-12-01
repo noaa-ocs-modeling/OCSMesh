@@ -1019,8 +1019,11 @@ def _channels_task_worker(task: dict):
     return _replay_shapes_task_worker(task, 'add_patch', 'multipolygon')
 
 
-def _meshdata_4326(hfun, kwargs: dict) -> MeshData:
-    """``hfun.meshdata(**kwargs)`` as a copy in EPSG:4326."""
+def _meshdata_4326(hfun, kwargs: dict,
+                   lon_min: Optional[float] = None) -> MeshData:
+    """``hfun.meshdata(**kwargs)`` as a copy in EPSG:4326, with its
+    longitudes in ``[lon_min, lon_min + 360]`` (the collector's
+    longitude convention) when ``lon_min`` is given."""
 
     try:
         meshdata = deepcopy(hfun.meshdata(**kwargs))
@@ -1032,6 +1035,8 @@ def _meshdata_4326(hfun, kwargs: dict) -> MeshData:
         dst_crs = CRS.from_user_input("EPSG:4326")
         if meshdata.crs != dst_crs:
             utils.reproject(meshdata, dst_crs)
+    if lon_min is not None:
+        geodesy.wrap_meshdata(meshdata, lon_min)
     return meshdata
 
 
@@ -1058,7 +1063,8 @@ def _meshdata_task_worker(task: dict):
             worker_hfun = task['hfun_obj']
         else:
             raise ValueError(f"Unknown task type: {task['type']}")
-        meshdata = _meshdata_4326(worker_hfun, task.get('meshdata_kwargs', {}))
+        meshdata = _meshdata_4326(worker_hfun, task.get('meshdata_kwargs', {}),
+                                  task.get('lon_min'))
 
         # np.savez appends .npz to output_path
         np.savez(
@@ -1149,6 +1155,38 @@ def _task_topo_path(hfun: HfunRaster) -> str:
     return str(hfun.raster.tmpfile)
 
 
+def _geographic_bounds(crs, bounds) -> Tuple[float, float, float, float]:
+    """``bounds`` in ``crs`` as EPSG:4326 bounds with ``west <= east``
+    (east past 180 for bounds across 180), from densified edges."""
+
+    if CRS.from_user_input(crs).equals(CRS.from_epsg(4326)):
+        west, east = sorted((float(bounds[0]), float(bounds[2])))
+        south, north = sorted((float(bounds[1]), float(bounds[3])))
+        return west, south, east, north
+    west, south, east, north = transform_bounds(
+        crs, 'EPSG:4326', *bounds, densify_pts=21)
+    if east < west:
+        # rasterio gives west > east for bounds across 180
+        east += 360.0
+    return west, south, east, north
+
+
+def _mesh_lonlat_bounds(mesh) -> Tuple[float, float, float, float]:
+    """EPSG:4326 bounds of the nodes of ``mesh`` (``west <= east``,
+    east past 180 for a mesh across 180)."""
+
+    coords = np.asarray(mesh.coord)
+    crs = mesh.crs
+    if crs is not None and not CRS.from_user_input(crs).equals(
+            CRS.from_epsg(4326)):
+        lon, lat = Transformer.from_crs(
+            crs, 'EPSG:4326', always_xy=True).transform(
+                coords[:, 0], coords[:, 1])
+    else:
+        lon, lat = coords[:, 0], coords[:, 1]
+    return geodesy.points_bounds(lon, lat)
+
+
 class _Footprint:
     """Where one size function provides sizes, for compositing.
 
@@ -1163,11 +1201,13 @@ class _Footprint:
         self._topo_path = None if topo_path is None else str(topo_path)
         self._bbox = bbox
         self._lonlat_bounds = None
-        # EPSG:4326 rasters: points are wrapped to this longitude range
-        # start, so a raster in 0-360 longitudes (east of 180) matches
-        # the -180..180 longitudes PROJ gives back
-        self._lon_min = None
+        # Points are shifted by multiples of 360 to the copy nearest
+        # this longitude (the footprint's centre), so a footprint in
+        # either convention, or across 180, meets points in any.
+        self._lon_ref = None
         self._to_raster_crs = None
+        if bbox is not None:
+            self._lon_ref = geodesy.bounds_lon_center(bbox.bounds)
         if self._topo_path is not None:
             with rasterio.open(self._topo_path) as src:
                 self._crs = src.crs
@@ -1184,17 +1224,17 @@ class _Footprint:
             padded = (west - dx, south - dy, east + dx, north + dy)
             if CRS.from_user_input(self._crs).equals(CRS.from_epsg(4326)):
                 self._lonlat_bounds = padded
-                self._lon_min = (padded[0] + padded[2]) / 2.0 - 180.0
             else:
                 self._to_raster_crs = Transformer.from_crs(
                     'EPSG:4326', self._crs, always_xy=True)
-                west, south, east, north = transform_bounds(
-                    self._crs, 'EPSG:4326', *padded, densify_pts=21)
+                west, south, east, north = _geographic_bounds(
+                    self._crs, padded)
                 # transform_bounds envelopes the densified edges; a
                 # small margin keeps the test conservative.
                 pad_x, pad_y = 1e-3 * (east - west), 1e-3 * (north - south)
                 self._lonlat_bounds = (west - pad_x, south - pad_y,
                                        east + pad_x, north + pad_y)
+            self._lon_ref = geodesy.bounds_lon_center(self._lonlat_bounds)
 
     @classmethod
     def of(cls, hfun, meshdata_4326: MeshData) -> '_Footprint':
@@ -1204,12 +1244,11 @@ class _Footprint:
 
     def covers(self, lonlat: np.ndarray) -> np.ndarray:
         """Boolean per EPSG:4326 point: is it inside this footprint?"""
+        lonlat = np.column_stack([
+            geodesy.wrap_lon_near(lonlat[:, 0], self._lon_ref), lonlat[:, 1]])
         if self._topo_path is None:
             return shapely.intersects_xy(self._bbox, lonlat[:, 0], lonlat[:, 1])
         result = np.zeros(len(lonlat), dtype=bool)
-        if self._lon_min is not None:
-            lonlat = np.column_stack([
-                geodesy.wrap_lon(lonlat[:, 0], self._lon_min), lonlat[:, 1]])
         # Cheap rejection first: with many tiles most footprints are
         # far from a given tile's nodes, and the mask read below opens
         # the raster file.
@@ -1309,21 +1348,6 @@ MPIExecutor.register_op('constraints', _constraints_task_worker)
 MPIExecutor.register_op('patch', _user_shapes_task_worker)
 MPIExecutor.register_op('linefeature', _user_shapes_task_worker)
 
-
-
-def _wrap_lon_to_shape(meshdata, shape) -> None:
-    """Put the longitudes of ``meshdata`` (EPSG:4326) in 0-360 when
-    ``shape`` reaches east of 180, in place.
-
-    PROJ returns longitudes in -180..180; clipping such a mesh with a
-    shape in 0-360 longitudes would drop everything east of 180.
-    """
-    if shape is None or meshdata is None or len(meshdata.coords) == 0:
-        return
-    if shape.bounds[2] > 180.0:
-        meshdata.coords = np.column_stack([
-            geodesy.wrap_lon(meshdata.coords[:, 0], 0.0),
-            meshdata.coords[:, 1]])
 
 
 def _picklable_crs(metric_crs):
@@ -1434,6 +1458,7 @@ class HfunCollector(BaseHfun):
             split_size: Union[int, str, None] = None,
             split_halo: Optional[float] = None,
             metric_crs: Union[str, CRS, None] = 'auto',
+            lon_convention: Optional[str] = 'auto',
             ) -> None:
         """Initialize a collector size function object
 
@@ -1504,6 +1529,17 @@ class HfunCollector(BaseHfun):
             fitted to the domain with the smallest error; refinements
             use the UTM zone of each window. 'utm': UTM throughout. A
             CRS (e.g. 'EPSG:3338'): that CRS for everything.
+        lon_convention : {'auto', '0-360', '-180..180'}, default='auto'
+            Longitudes of the geographic intermediate results (each
+            input's meshdata, the composites' footprints and clip
+            shapes). 'auto' decides from the extents of the inputs
+            (DEMs, meshes, ``base_shape``, ``base_mesh``): the largest
+            arc of longitude none of them covers is outside the domain;
+            a domain crossing 180° works in '0-360', one crossing 0 in
+            '-180..180', and other domains keep their inputs' own
+            convention. The decision is logged and can be read back as
+            ``lon_convention``. Inputs in either convention are
+            accepted whatever it is.
         """
 
         # NOTE: Input Hfuns and their Rasters can get modified
@@ -1556,6 +1592,7 @@ class HfunCollector(BaseHfun):
         self._applied = False
         self._size_info = {'hmin': hmin, 'hmax': hmax}
         self._metric_crs = geodesy.check_metric_crs(metric_crs)
+        lon_convention = geodesy.check_lon_convention(lon_convention)
         # 'optimum': the New Jersey factors, for the grid and for every
         # refinement that does not set its own
         self._optimum = (isinstance(resampling_factor, str)
@@ -1689,8 +1726,46 @@ class HfunCollector(BaseHfun):
 
             self._hfun_list.append(hfun) # pylint: disable=E0606
 
+        # Decided from the size functions this process holds. Ranks
+        # sharing the collector need no collective call for it: rank 0
+        # holds every input, and its choice goes to the workers with
+        # each task ('lon_min'). (A collective here also made the ranks
+        # start their work in step, which exposed a race on the shared
+        # work directory when a shared collector is switched to
+        # 'serial' or 'parallel'.)
+        lon_convention = geodesy.pick_lon_convention(
+            self._input_lonlat_bounds(), lon_convention)
+        self._lon_convention = lon_convention
+        self._lon_min = geodesy.lon_min_of(lon_convention)
+
         if execution_mode is not None:
             self.execution_mode = execution_mode
+
+    def _input_lonlat_bounds(self) -> List[Tuple[float, ...]]:
+        """EPSG:4326 extents of the inputs (``west <= east``), for the
+        longitude convention."""
+
+        bounds = []
+        for hfun in self._hfun_list:
+            if isinstance(hfun, HfunRaster):
+                bounds.append(_geographic_bounds(
+                    hfun.raster.crs, hfun.raster.src.bounds))
+            elif isinstance(hfun, HfunMesh):
+                bounds.append(_mesh_lonlat_bounds(hfun.mesh))
+        if self._base_mesh is not None:
+            bounds.append(_mesh_lonlat_bounds(self._base_mesh.mesh))
+        if self._base_shape is not None and not self._base_shape.is_empty:
+            for part in shapely.get_parts(self._base_shape):
+                bounds.append(_geographic_bounds(
+                    self._base_shape_crs, part.bounds))
+        return bounds
+
+    @property
+    def lon_convention(self) -> str:
+        """'0-360' or '-180..180': longitudes of the geographic
+        intermediate results (see the ``lon_convention`` argument).
+        Under MPI, rank 0's is the one used for the domain."""
+        return self._lon_convention
 
 
     def _grid_raster(self, raster: Raster) -> Raster:
@@ -3829,7 +3904,8 @@ class HfunCollector(BaseHfun):
             _logger.info("Calculate & Writing hfun to disk using SERIAL method.")
             return self._write_hfun_stage2(
                 out_path, hfun_list,
-                (_meshdata_4326(hfun, kwargs) for hfun in hfun_list))
+                (_meshdata_4326(hfun, kwargs, self._lon_min)
+                 for hfun in hfun_list))
 
         _logger.info(
             "Calculate & Writing hfun to disk using "
@@ -3846,6 +3922,7 @@ class HfunCollector(BaseHfun):
                 'output_path': os.path.join(
                     self._work_dir, f"meshdata_stage1_{pid}_{loop_idx}"),
                 'meshdata_kwargs': kwargs,
+                'lon_min': self._lon_min,
             }
             if isinstance(hfun, HfunRaster):
                 task.update(type='raster', topo_path=_task_topo_path(hfun),
@@ -3873,7 +3950,8 @@ class HfunCollector(BaseHfun):
         higher-priority input (``footprints``) does.
 
         Returns the clipped meshdata and the footprint of ``hfun``.
-        ``meshdata_hfun`` must be in EPSG:4326.
+        ``meshdata_hfun`` must be in EPSG:4326 (any longitude
+        convention: footprints shift points to their own).
         """
         footprint = _Footprint.of(hfun, meshdata_hfun)
         lonlat = np.asarray(meshdata_hfun.coords)
@@ -4043,8 +4121,9 @@ class HfunCollector(BaseHfun):
                 hfun_in.raster.src.shape[0]
                     * hfun_in.raster.src.shape[1],
                 n_cell_lim)
-            all_bounds.append(
-                    hfun_in.get_bbox(crs='EPSG:4326').bounds)
+            # DEMs in either convention, in the domain's
+            all_bounds.append(geodesy.bounds_to_convention(
+                hfun_in.get_bbox(crs='EPSG:4326').bounds, self._lon_min))
         # 3 is just a arbitray tolerance for memory limit calculations
         n_cell_lim = n_cell_lim * self._nprocs / 3
         all_bounds = np.array(all_bounds)
@@ -4069,13 +4148,16 @@ class HfunCollector(BaseHfun):
 
         worst_res = 0
         for hfun_in in rast_hfun_list:
+            # Pixel size in the big raster's CRS: the raster's own
+            # pixel size (in its own CRS units, degrees or metres)
+            # scaled by the ratio of its extent in the two CRSs.
             bnd1 = hfun_in.get_bbox(crs=utm_crs).bounds
             dim1 = np.max([bnd1[2] - bnd1[0], bnd1[3] - bnd1[1]])
-            bnd2 = hfun_in.get_bbox(crs='EPSG:4326').bounds
+            bnd2 = hfun_in.get_bbox(crs=hfun_in.raster.crs).bounds
             dim2 = np.max([bnd2[2] - bnd2[0], bnd2[3] - bnd2[1]])
             ratio = dim1 / dim2
-            pixel_size_x = hfun_in.raster.src.transform[0] * ratio
-            pixel_size_y = -hfun_in.raster.src.transform[4] * ratio
+            pixel_size_x = abs(hfun_in.raster.src.transform[0]) * ratio
+            pixel_size_y = abs(hfun_in.raster.src.transform[4]) * ratio
 
             worst_res = np.max([worst_res, pixel_size_x, pixel_size_y])
 
@@ -4327,9 +4409,13 @@ class HfunCollector(BaseHfun):
 
         epsg4326 = CRS.from_user_input("EPSG:4326")
 
+        # Everything below is in EPSG:4326 longitudes of the domain's
+        # convention, so DEMs in either convention, and meshes PROJ
+        # gives back in -180..180, meet each other.
         dem_box_list = []
         for hfun in dem_hfun_list:
-            dem_box_list.append(hfun.get_bbox(crs=epsg4326))
+            dem_box_list.append(geodesy.to_convention(
+                hfun.get_bbox(crs=epsg4326), self._lon_min))
 
         index = []
         coord = []
@@ -4349,9 +4435,7 @@ class HfunCollector(BaseHfun):
             if big_meshdata.crs is not None:
                 if not epsg4326.equals(big_meshdata.crs):
                     utils.reproject(big_meshdata, epsg4326)
-            # PROJ gives -180..180 longitudes back; DEMs in 0-360
-            # (east of 180) need the mesh in their convention.
-            _wrap_lon_to_shape(big_meshdata, big_cut_shape)
+            geodesy.wrap_meshdata(big_meshdata, self._lon_min)
 
             big_meshdata = utils.clip_mesh_by_shape(
                 big_meshdata,
@@ -4376,7 +4460,7 @@ class HfunCollector(BaseHfun):
             if hasattr(nondem_meshdata, "crs"):
                 if not epsg4326.equals(nondem_meshdata.crs):
                     utils.reproject(nondem_meshdata, epsg4326)
-                _wrap_lon_to_shape(nondem_meshdata, big_cut_shape)
+            geodesy.wrap_meshdata(nondem_meshdata, self._lon_min)
 
             nondem_shape = utils.get_mesh_polygons(hfun.mesh.meshdata)
             if not epsg4326.equals(hfun.crs):
@@ -4384,6 +4468,7 @@ class HfunCollector(BaseHfun):
                     hfun.crs, epsg4326, always_xy=True)
                 nondem_shape = ops.transform(
                         transformer.transform, nondem_shape)
+            nondem_shape = geodesy.wrap_geometry(nondem_shape, self._lon_min)
 
             # In fast method all DEM hfuns have more priority than all
             # other inputs
