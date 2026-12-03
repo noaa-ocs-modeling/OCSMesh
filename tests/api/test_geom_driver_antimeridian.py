@@ -23,6 +23,10 @@ from ocsmesh import Geom, Hfun, Mesh, MeshDriver, geodesy, utils
 from tests.api import multitile
 
 OFFSET = 179.6
+# Geometries with a base shape and several DEMs are built in one process:
+# with nprocs > 1 on Windows (spawn), GeomCombine's workers do not share
+# its lock on the base-shape file, and one can read it half-written.
+SERIAL = {'nprocs': 1}
 
 
 def _sea(x, y):
@@ -100,9 +104,10 @@ class TestGeomAcross180(unittest.TestCase):
         return mp
 
     def test_mixed_stack_matches_0_360(self):
-        ref = Geom(self.east.paths, base_shape=self.east.aoi, zmax=10)
+        ref = Geom(self.east.paths, base_shape=self.east.aoi, zmax=10,
+                   **SERIAL)
         got = Geom(self.mixed.paths, base_shape=_split_at_180(self.mixed.aoi),
-                   zmax=10)
+                   zmax=10, **SERIAL)
         a = self._check_one_polygon(ref, 179.74, 180.16)
         b = self._check_one_polygon(got, 179.74, 180.16)
         self.assertAlmostEqual(b.area, a.area, delta=1e-6)
@@ -155,7 +160,7 @@ class TestDriverAndOutput(unittest.TestCase):
         cls.tmp.cleanup()
 
     def _mesh(self, **driver_kwargs):
-        geom = Geom(self.stack.paths, base_shape=self.aoi, zmax=10)
+        geom = Geom(self.stack.paths, base_shape=self.aoi, zmax=10, **SERIAL)
         hfun = Hfun(self.stack.paths, base_shape=self.aoi,
                     hmin=multitile.HMIN, hmax=multitile.HMAX, nprocs=1,
                     execution_mode='serial')
