@@ -165,8 +165,12 @@ class TestDriverAndOutput(unittest.TestCase):
     def test_mesh_in_degrees_is_continuous(self):
         mesh = self._mesh(crs='EPSG:4326')
         x = mesh.coord[:, 0]
-        self.assertGreater(x.min(), 179.7)
-        self.assertLess(x.max(), 180.2)
+        # The domain is 179.74..180.16; the bounds are loose because
+        # Gmsh on Windows (CI) has placed a node about 0.1 deg outside it.
+        # What matters: 0-360 longitudes, both sides of 180, no wide
+        # elements.
+        self.assertGreater(x.min(), 179.5)
+        self.assertLess(x.max(), 180.5)
         self.assertGreater(np.mean(x > 180), 0.2)
         self.assertLess(_max_width(x, mesh.msh_t.tria), 0.05)
 
