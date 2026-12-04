@@ -1195,10 +1195,34 @@ def triplot(
     return axes
 
 
+def in_lon_convention(coords, lon_convention=None):
+    """Geographic ``coords`` (N x 2) with their longitudes in
+    ``lon_convention`` (see ``ocsmesh.geodesy``): 'auto' picks it from
+    the points (0-360 for points across 180), None leaves them as
+    they are. Longitudes already in range are not changed."""
+
+    coords = np.asarray(coords)
+    if lon_convention is None or len(coords) == 0:
+        return coords
+    convention = geodesy.pick_lon_convention(
+        [geodesy.points_bounds(coords[:, 0], coords[:, 1])], lon_convention)
+    lon = geodesy.wrap_to(coords[:, 0], geodesy.lon_min_of(convention))
+    if np.array_equal(lon, coords[:, 0]):
+        return coords
+    return np.column_stack([lon, coords[:, 1]])
+
+
 def reproject(
     mesh: MeshData,
-    dst_crs: Union[str, CRS]
+    dst_crs: Union[str, CRS],
+    lon_convention: Union[str, None] = None,
 ):
+    """Transform ``mesh`` to ``dst_crs`` in place.
+
+    ``lon_convention`` ('auto', '0-360' or '-180..180'): for a
+    geographic ``dst_crs``, the longitudes of the result (PROJ gives
+    -180..180, which splits a mesh across 180). None keeps PROJ's.
+    """
     if mesh.crs is None:
         raise ValueError("Mesh doesn't have a CRS!")
 
@@ -1209,8 +1233,24 @@ def reproject(
     x, y = transformer.transform(
         mesh.coords[:, 0], mesh.coords[:, 1])
 
-    mesh.coords = np.vstack((x, y)).T
+    coords = np.vstack((x, y)).T
+    if dst_crs.is_geographic:
+        coords = in_lon_convention(coords, lon_convention)
+    mesh.coords = coords
     mesh.crs = dst_crs
+
+
+def _coords_4326(msh: MeshData, lon_convention=None):
+    """Node coordinates of ``msh`` in EPSG:4326, for the writers."""
+
+    coords = msh.coords
+    src_crs = msh.crs if hasattr(msh, 'crs') else None
+    if src_crs is not None and not src_crs.equals(CRS.from_epsg(4326)):
+        transformer = Transformer.from_crs(
+            src_crs, CRS.from_epsg(4326), always_xy=True)
+        coords = np.vstack(
+            transformer.transform(coords[:, 0], coords[:, 1])).T
+    return in_lon_convention(coords, lon_convention)
 
 
 def msh_t_to_grd(msh: MeshData) -> Dict:
@@ -1218,17 +1258,11 @@ def msh_t_to_grd(msh: MeshData) -> Dict:
     return meshdata_to_grd(msh)
 
 
-def meshdata_to_grd(msh: MeshData) -> Dict:
-    src_crs = msh.crs
-    coords = msh.coords
+def meshdata_to_grd(msh: MeshData, lon_convention=None) -> Dict:
+    """``msh`` as a GRD dictionary, in EPSG:4326 with longitudes in
+    ``lon_convention`` (see ``in_lon_convention``)."""
+    coords = _coords_4326(msh, lon_convention)
     desc = "EPSG:4326"
-    if src_crs is not None:
-        epsg_4326 = CRS.from_epsg(4326)
-        if not src_crs.equals(epsg_4326):
-            transformer = Transformer.from_crs(
-                src_crs, epsg_4326, always_xy=True)
-            coords = np.vstack(
-                transformer.transform(coords[:, 0], coords[:, 1])).T
 
     vals = msh.values.flatten() if msh.values is not None else np.zeros(len(coords))
     # Negate values? Original code did: -msh.value
@@ -1282,16 +1316,10 @@ def msh_t_to_2dm(msh: MeshData):
     warnings.warn("Use meshdata_to_2dm instead!", DeprecationWarning)
     return meshdata_to_2dm(msh)
 
-def meshdata_to_2dm(msh: MeshData):
-    coords = msh.coords
-    src_crs = msh.crs if hasattr(msh, 'crs') else None
-    if src_crs is not None:
-        epsg_4326 = CRS.from_epsg(4326)
-        if not src_crs.equals(epsg_4326):
-            transformer = Transformer.from_crs(
-                src_crs, epsg_4326, always_xy=True)
-            coords = np.vstack(
-                transformer.transform(coords[:, 0], coords[:, 1])).T
+def meshdata_to_2dm(msh: MeshData, lon_convention=None):
+    """``msh`` as a 2DM dictionary, in EPSG:4326 with longitudes in
+    ``lon_convention`` (see ``in_lon_convention``)."""
+    coords = _coords_4326(msh, lon_convention)
 
     vals = msh.values.flatten()
     return {
@@ -1487,9 +1515,38 @@ def merge_meshdata(
         out_crs="EPSG:4326",
         drop_by_bbox=True,
         can_overlap=True,
-        check_cross_edges=False):
+        check_cross_edges=False,
+        lon_convention='auto'):
+    """Merge meshes into one, the last having the highest priority:
+    lower-priority nodes it covers are dropped.
+
+    ``lon_convention`` ('auto', '0-360', '-180..180' or None): for a
+    geographic ``out_crs``, the longitudes all meshes are put in before
+    they are compared and merged. 'auto' decides from all the meshes
+    together (0-360 when they cross 180, see ``ocsmesh.geodesy``); None
+    keeps each mesh's own (and PROJ's -180..180 for reprojected ones).
+    """
 
     dst_crs = CRS.from_user_input(out_crs)
+
+    meshes = []
+    for mesh in mesh_list:
+        if not dst_crs.equals(mesh.crs):
+            # To avoid modifying inputs
+            mesh = deepcopy(mesh)
+            reproject(mesh, dst_crs)
+        meshes.append(mesh)
+    if dst_crs.is_geographic and lon_convention is not None:
+        convention = geodesy.pick_lon_convention(
+            [geodesy.points_bounds(m.coords[:, 0], m.coords[:, 1])
+             for m in meshes if len(m.coords)], lon_convention)
+        lon_min = geodesy.lon_min_of(convention)
+        for i, mesh in enumerate(meshes):
+            lon = geodesy.wrap_to(mesh.coords[:, 0], lon_min)
+            if not np.array_equal(lon, mesh.coords[:, 0]):
+                if mesh is mesh_list[i]:
+                    mesh = meshes[i] = deepcopy(mesh)
+                mesh.coords = np.column_stack([lon, mesh.coords[:, 1]])
 
     coord = []
     elems = {k: [] for k in ELEM_2D_TYPES}
@@ -1498,13 +1555,7 @@ def merge_meshdata(
 
     mesh_shape_list = []
     # Last has the highest priority
-    for mesh in mesh_list[::-1]:
-        if not dst_crs.equals(mesh.crs):
-            # To avoid modifying inputs
-            mesh = deepcopy(mesh)
-            reproject(mesh, dst_crs)
-            # mesh = reproject(mesh, dst_crs)
-
+    for mesh in meshes[::-1]:
         if drop_by_bbox:
             x = mesh.coords[:, 0]
             y = mesh.coords[:, 1]

@@ -16,6 +16,7 @@ from shapely import ops
 from shapely.geometry import box, Polygon, MultiPolygon, LinearRing
 from shapely.validation import explain_validity
 
+from ocsmesh import geodesy
 from ocsmesh.raster import Raster
 from ocsmesh.mesh.mesh import Mesh
 from ocsmesh.utils import effective_cpu_count
@@ -40,10 +41,17 @@ class GeomCombine:
             overlap: Union[int, None] = None,
             nprocs: int = -1,
             out_crs: Union[str, CRS] = "EPSG:4326",
-            base_crs: Union[str, CRS] = None):
+            base_crs: Union[str, CRS] = None,
+            lon_min: Union[float, None] = None):
+        """``lon_min``: when given, geographic polygons (of each DEM,
+        the base shape and the output) are put in longitudes
+        ``[lon_min, lon_min + 360]`` (the domain's convention, see
+        ``ocsmesh.geodesy``), so that DEMs in either convention, or
+        across 180, combine. None keeps every DEM's own longitudes."""
 
         self._calc_crs = None
         self._base_exterior = None
+        self._lon_min = None
 
         nprocs = effective_cpu_count() if nprocs == -1 else nprocs
         dem_files = [] if dem_files is None else dem_files
@@ -61,7 +69,8 @@ class GeomCombine:
                 'overlap': overlap,
                 'nprocs': nprocs,
                 'out_crs': out_crs,
-                'base_crs': base_crs
+                'base_crs': base_crs,
+                'lon_min': lon_min,
         }
 
     def run(self):
@@ -79,6 +88,7 @@ class GeomCombine:
         nprocs = self._operation_info['nprocs']
         out_crs = self._operation_info['out_crs']
         base_crs = self._operation_info['base_crs']
+        self._lon_min = self._operation_info['lon_min']
 
         out_dir = pathlib.Path(out_file).parent
         out_dir.mkdir(exist_ok=True, parents=True)
@@ -111,6 +121,7 @@ class GeomCombine:
                     base_crs, self._calc_crs, always_xy=True)
                 base_mult_poly = ops.transform(
                         transformer.transform, base_mult_poly)
+            base_mult_poly = self._to_convention(base_mult_poly, True)
 
         elif mesh_file and pathlib.Path(mesh_file).is_file():
             _logger.info("Creating mesh object from file...")
@@ -138,7 +149,8 @@ class GeomCombine:
             base_mult_poly = base_mesh.hull.multipolygon()
             _logger.info("Done")
 
-            base_mult_poly = self._get_valid_multipolygon(base_mult_poly)
+            base_mult_poly = self._get_valid_multipolygon(
+                self._to_convention(base_mult_poly, True))
 
 
         if base_mult_poly:
@@ -255,6 +267,47 @@ class GeomCombine:
                     out_format, out_file, fin_mult_poly, out_crs)
 
         self._base_exterior = None
+
+    def _geographic_calc(self) -> bool:
+        return (self._lon_min is not None and self._calc_crs is not None
+                and self._calc_crs.is_geographic)
+
+    def _to_convention(self, geom, vertices: bool = False):
+        """``geom`` (in the calculation CRS) in the domain's longitude
+        convention when it is geographic: each part moved whole, or,
+        with ``vertices``, each vertex (for shapes PROJ gave back in
+        -180..180)."""
+        if not self._geographic_calc() or geom is None:
+            return geom
+        if vertices:
+            return geodesy.wrap_geometry(geom, self._lon_min)
+        return geodesy.to_convention(geom, self._lon_min)
+
+    def _warp_crs(self):
+        """CRS rasters are warped to: the calculation CRS, with
+        longitudes in 0..360 when the domain's convention is 0-360
+        (GDAL cannot warp a raster across 180 to -180..180)."""
+        if self._geographic_calc() and self._lon_min == 0.0:
+            return CRS.from_proj4(
+                self._calc_crs.to_proj4() + ' +lon_wrap=180')
+        return self._calc_crs
+
+    def _raster_box(self, rast):
+        """Box of ``rast`` (in the calculation CRS), in the domain's
+        longitude convention when it is geographic."""
+        bounds = rast.src.bounds
+        if self._geographic_calc():
+            return box(*geodesy.bounds_to_convention(bounds, self._lon_min))
+        return box(*bounds)
+
+    def _wrap_output(self, gdf):
+        """``gdf`` converted to a geographic output CRS: vertices in the
+        domain's longitude convention (PROJ gives -180..180)."""
+        if (self._lon_min is None or gdf.crs is None
+                or not gdf.crs.is_geographic):
+            return gdf
+        return gdf.set_geometry(
+            [geodesy.wrap_geometry(g, self._lon_min) for g in gdf.geometry])
 
     def _get_valid_multipolygon(
             self,
@@ -392,10 +445,10 @@ class GeomCombine:
                     overlap=overlap)
             # Can cause issue with bbox(?)
             if not self._calc_crs.equals(rast.crs):
-                rast.warp(dst_crs=self._calc_crs)
+                rast.warp(dst_crs=self._warp_crs())
 
             _logger.info("Clipping to basemesh size if needed...")
-            rast_box = box(*rast.src.bounds)
+            rast_box = self._raster_box(rast)
             if base_mesh_path is not None:
                 # NOTE: We use the exterior from the earlier calc
                 if self._base_exterior and not rast_box.within(self._base_exterior):
@@ -407,7 +460,7 @@ class GeomCombine:
                     _logger.info(
                         f"{dem_path} needs clipping by base mesh...")
                     rast.clip(self._base_exterior)
-                    rast_box = box(*rast.src.bounds)
+                    rast_box = self._raster_box(rast)
 
             # Processing raster
             _logger.info("Creating geom from raster...")
@@ -415,7 +468,7 @@ class GeomCombine:
             _logger.info("Getting polygons from geom...")
             geom_mult_poly = rast.get_multipolygon(**z_info)
             geom_mult_poly = self._get_valid_multipolygon(
-                    geom_mult_poly)
+                    self._to_convention(geom_mult_poly))
 
             if base_mesh_path is not None:
                 _logger.info("Subtract DEM bounds from base mesh polygons...")
@@ -550,7 +603,7 @@ class GeomCombine:
                 _logger.info(
                     f"Project from {self._calc_crs.to_string()} to"
                     f" {crs.to_string()} ...")
-                gdf = gdf.to_crs(crs)
+                gdf = self._wrap_output(gdf.to_crs(crs))
             gdf.to_file(out_file)
 
         elif out_format == "feather":
@@ -562,7 +615,7 @@ class GeomCombine:
                 _logger.info(
                     f"Project from {self._calc_crs.to_string()} to"
                     f" {crs.to_string()} ...")
-                gdf = gdf.to_crs(crs)
+                gdf = self._wrap_output(gdf.to_crs(crs))
             gdf.to_feather(out_file)
 
 

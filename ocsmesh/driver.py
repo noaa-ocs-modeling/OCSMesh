@@ -27,6 +27,7 @@ class MeshDriver:
         crs: Union[str, CRS] = None,
         engine_name: str = 'gmsh',
         metric_crs: Union[str, CRS, None] = None,
+        lon_convention: Optional[str] = None,
         **engine_kwargs
     ):
         """
@@ -49,6 +50,12 @@ class MeshDriver:
             CRS in which a geographic domain is meshed (see
             ``ocsmesh.geodesy``). None takes the size function's
             ``metric_crs`` ('auto' when it has none).
+        lon_convention : {'auto', '0-360', '-180..180'} or None
+            Longitudes of the output mesh when ``crs`` is geographic.
+            None takes the ``lon_convention`` of ``geom`` or ``hfun``
+            (collectors decide it from their inputs), else 'auto' (0-360
+            for a mesh across 180). Raises if ``geom`` and ``hfun``
+            have different ones.
         **engine_kwargs : dict
             Options to pass to the engine's Option class.
             Common options:
@@ -80,9 +87,33 @@ class MeshDriver:
         if metric_crs is None:
             metric_crs = getattr(hfun, 'metric_crs', None)
         self._metric_crs = geodesy.check_metric_crs(metric_crs)
+        self._lon_convention = self._pick_lon_convention(
+            geom, hfun, lon_convention)
 
         self._engine = get_mesh_engine(engine_name, **engine_kwargs)
 
+
+    @staticmethod
+    def _pick_lon_convention(geom, hfun, lon_convention):
+        """``lon_convention``, else the one ``geom`` and ``hfun``
+        agree on, else 'auto'."""
+        if lon_convention is not None:
+            return geodesy.check_lon_convention(lon_convention)
+        found = {
+            name: getattr(obj, 'lon_convention', None)
+            for name, obj in (('geom', geom), ('hfun', hfun))}
+        found = {k: v for k, v in found.items() if v is not None}
+        if len(set(found.values())) > 1:
+            raise ValueError(
+                f"geom and hfun use different longitude conventions "
+                f"({found}); build them with the same lon_convention, "
+                f"or pass lon_convention to MeshDriver.")
+        return next(iter(found.values()), geodesy.AUTO)
+
+    @property
+    def lon_convention(self) -> str:
+        """Longitudes of the output mesh when ``crs`` is geographic."""
+        return self._lon_convention
 
     def run(self, sieve=None) -> Mesh:
         """
@@ -178,7 +209,8 @@ class MeshDriver:
                 output_mesh.crs = target_crs
             elif not output_mesh.crs.equals(target_crs):
                 _logger.info(f"Reprojecting final mesh to {target_crs}...")
-                utils.reproject(output_mesh, target_crs)
+                utils.reproject(output_mesh, target_crs,
+                                lon_convention=self._lon_convention)
 
         return Mesh(output_mesh)
 

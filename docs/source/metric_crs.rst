@@ -62,11 +62,13 @@ raise an error instead of computing in degrees.
 Longitude convention
 --------------------
 
-``Hfun(..., lon_convention='auto')`` sets the longitudes of the
-collector's geographic intermediate results: each input's size function
-before compositing, and the footprints and clip shapes that resolve
-overlaps between inputs. Inputs in either convention are accepted
-whatever it is.
+``Hfun(..., lon_convention='auto')`` and ``Geom(...,
+lon_convention='auto')`` set the longitudes of the collectors'
+geographic results: for ``Hfun``, each input's size function before
+compositing and the footprints and clip shapes that resolve overlaps
+between inputs; for ``Geom``, the domain polygon (one polygon across
+180°, with no boundary along it). Inputs in either convention, split at
+180°, or in a projected CRS across 180° are accepted whatever it is.
 
 ``'auto'`` (default)
     Decided from the extents of the inputs (DEMs, meshes,
@@ -77,13 +79,26 @@ whatever it is.
     180). Global inputs are left out of the decision. The choice is
     logged and can be read back as ``hfun.lon_convention``.
 ``'0-360'`` or ``'-180..180'``
-    That convention.
+    That convention. It warns when the domain crosses the convention's
+    own seam (0° for ``'0-360'``, 180° for ``'-180..180'``), where the
+    geometry and the mesh would be split.
+
+``MeshDriver`` takes the convention of ``geom`` and ``hfun`` (and raises
+if they differ, unless ``lon_convention`` is passed to it), and uses it
+when its output ``crs`` is geographic. Meshes are written in EPSG:4326
+by ``Mesh.write``; with ``lon_convention='auto'`` (the default) a mesh
+across 180° is written in 0-360, so no element straddles the seam, and
+other meshes are written as before. ``utils.reproject`` and
+``utils.merge_meshdata`` take the same option.
 
 .. code-block:: python
 
     hfun = ocsmesh.Hfun(['ak_190.tif', 'ak_split_-179.tif'], hmin=100,
                         hmax=10000)
     hfun.lon_convention     # '0-360': the DEMs cross 180
+    geom = ocsmesh.Geom(['ak_190.tif', 'ak_split_-179.tif'], zmax=10)
+    mesh = ocsmesh.MeshDriver(geom, hfun).run()
+    mesh.write('hgrid.gr3', format='grd')    # longitudes in 0-360
 
 .. automodule:: ocsmesh.geodesy
     :members: pick_metric_crs, check_metric_crs, estimate_bounds_utm,

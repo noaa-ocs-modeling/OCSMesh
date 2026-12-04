@@ -44,7 +44,7 @@ from shapely.geometry import (
 import shapely
 from shapely import ops
 from rasterio.transform import from_origin
-from rasterio.warp import reproject, Resampling, transform_bounds
+from rasterio.warp import reproject, Resampling
 import rasterio
 
 from ocsmesh import utils, geodesy
@@ -1155,36 +1155,11 @@ def _task_topo_path(hfun: HfunRaster) -> str:
     return str(hfun.raster.tmpfile)
 
 
-def _geographic_bounds(crs, bounds) -> Tuple[float, float, float, float]:
-    """``bounds`` in ``crs`` as EPSG:4326 bounds with ``west <= east``
-    (east past 180 for bounds across 180), from densified edges."""
-
-    if CRS.from_user_input(crs).equals(CRS.from_epsg(4326)):
-        west, east = sorted((float(bounds[0]), float(bounds[2])))
-        south, north = sorted((float(bounds[1]), float(bounds[3])))
-        return west, south, east, north
-    west, south, east, north = transform_bounds(
-        crs, 'EPSG:4326', *bounds, densify_pts=21)
-    if east < west:
-        # rasterio gives west > east for bounds across 180
-        east += 360.0
-    return west, south, east, north
-
-
 def _mesh_lonlat_bounds(mesh) -> Tuple[float, float, float, float]:
     """EPSG:4326 bounds of the nodes of ``mesh`` (``west <= east``,
     east past 180 for a mesh across 180)."""
 
-    coords = np.asarray(mesh.coord)
-    crs = mesh.crs
-    if crs is not None and not CRS.from_user_input(crs).equals(
-            CRS.from_epsg(4326)):
-        lon, lat = Transformer.from_crs(
-            crs, 'EPSG:4326', always_xy=True).transform(
-                coords[:, 0], coords[:, 1])
-    else:
-        lon, lat = coords[:, 0], coords[:, 1]
-    return geodesy.points_bounds(lon, lat)
+    return geodesy.points_bounds(*geodesy.lonlat_of(mesh.coord, mesh.crs))
 
 
 class _Footprint:
@@ -1227,9 +1202,9 @@ class _Footprint:
             else:
                 self._to_raster_crs = Transformer.from_crs(
                     'EPSG:4326', self._crs, always_xy=True)
-                west, south, east, north = _geographic_bounds(
+                west, south, east, north = geodesy.geographic_bounds(
                     self._crs, padded)
-                # transform_bounds envelopes the densified edges; a
+                # The densified edges are enveloped; a
                 # small margin keeps the test conservative.
                 pad_x, pad_y = 1e-3 * (east - west), 1e-3 * (north - south)
                 self._lonlat_bounds = (west - pad_x, south - pad_y,
@@ -1748,16 +1723,15 @@ class HfunCollector(BaseHfun):
         bounds = []
         for hfun in self._hfun_list:
             if isinstance(hfun, HfunRaster):
-                bounds.append(_geographic_bounds(
+                bounds.append(geodesy.geographic_bounds(
                     hfun.raster.crs, hfun.raster.src.bounds))
             elif isinstance(hfun, HfunMesh):
                 bounds.append(_mesh_lonlat_bounds(hfun.mesh))
         if self._base_mesh is not None:
             bounds.append(_mesh_lonlat_bounds(self._base_mesh.mesh))
         if self._base_shape is not None and not self._base_shape.is_empty:
-            for part in shapely.get_parts(self._base_shape):
-                bounds.append(_geographic_bounds(
-                    self._base_shape_crs, part.bounds))
+            bounds.extend(geodesy.geometry_bounds_list(
+                self._base_shape, self._base_shape_crs))
         return bounds
 
     @property
