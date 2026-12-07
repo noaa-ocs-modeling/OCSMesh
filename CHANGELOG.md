@@ -27,6 +27,12 @@ follow [Semantic Versioning](https://semver.org/).
   `MeshDriver` (taken from `geom`/`hfun`, which must agree); `Mesh.write`,
   `utils.reproject` and `utils.merge_meshdata` take it too. An explicit
   convention whose seam the domain crosses warns.
+- `Raster.wraps_globe()`, `Raster.roll_lon(lon_min)` (a global
+  geographic raster shown with longitudes from `lon_min`, through a VRT,
+  no data copied) and `Raster.clip_to_domain(shape, crs)` (clip, a
+  global raster in the domain's longitudes);
+  `ocsmesh.raster.roll_raster_lon(src, dst, lon_convention)` writes a
+  rolled copy.
 - Distributed size function computation: `Hfun(..., execution_mode=...)`
   (or the `execution_mode` property) with `'serial'`, `'parallel'`
   (multiprocessing Pool, `nprocs` workers) and `'mpi'` (one rank per
@@ -78,6 +84,12 @@ follow [Semantic Versioning](https://semver.org/).
   `Raster.get_channels(..., drop_small=True)` and `utils.channel_min_area`.
 
 ### Fixed
+- A global DEM (e.g. GEBCO, stored in -180..180) for a domain across 180°
+  gave only the part of the domain on one side of 180: `Geom` lost the
+  land on the other side, and `Hfun` had no sizes there (`exact` and
+  `fast`). `Geom` and `Hfun` now read a global DEM in the domain's
+  longitudes before clipping it to the base shape (also for a 0-360
+  global DEM and a domain across 0°).
 - Inputs in different longitude conventions (-180..180 and 0-360), or
   shapes split at 180°, now meet each other: before each geographic
   comparison one side is shifted by a multiple of 360 to the copy

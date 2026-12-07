@@ -100,6 +100,21 @@ other meshes are written as before. ``utils.reproject`` and
     mesh = ocsmesh.MeshDriver(geom, hfun).run()
     mesh.write('hgrid.gr3', format='grd')    # longitudes in 0-360
 
+Global DEMs
+~~~~~~~~~~~
+
+A global DEM is stored cut at one meridian, usually 180° (GEBCO: -180
+to 180). ``Geom`` and ``Hfun`` read it in the domain's longitudes before
+clipping it to ``base_shape`` (or ``base_mesh``), through a GDAL VRT that
+swaps its two halves without copying data, so a domain across the cut
+gets both of its ends. Give a base shape: without one, the whole DEM is
+used as it is. To write the rolled copy once (to reuse or inspect it):
+
+.. code-block:: python
+
+    ocsmesh.raster.roll_raster_lon('GEBCO_2026.tif', 'GEBCO_2026_360.tif',
+                                  lon_convention='0-360')
+
 .. automodule:: ocsmesh.geodesy
     :members: pick_metric_crs, check_metric_crs, estimate_bounds_utm,
               scale_error, lon_arc, pick_lon_convention,

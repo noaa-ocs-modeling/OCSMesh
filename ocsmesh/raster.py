@@ -13,6 +13,7 @@ import tempfile
 import warnings
 import platform
 from time import time
+from xml.sax.saxutils import escape
 from contextlib import contextmanager, ExitStack
 from typing import (
         Union, Generator, Any, Optional, Dict, List, Tuple, Iterable,
@@ -34,6 +35,7 @@ from numpy import ma
 from pyproj import CRS, Transformer
 import rasterio
 import rasterio.mask
+import rasterio.shutil
 from rasterio import warp, Affine
 from rasterio.enums import Resampling
 from rasterio.fill import fillnodata
@@ -86,6 +88,61 @@ def _default_nodata(dtype: str) -> Union[int, float]:
         return -99999.0
     info = np.iinfo(dtype)
     return -99999 if info.min <= -99999 else int(info.min)
+
+
+_GDAL_TYPES = {
+    'uint8': 'Byte', 'int8': 'Int8', 'uint16': 'UInt16', 'int16': 'Int16',
+    'uint32': 'UInt32', 'int32': 'Int32', 'uint64': 'UInt64',
+    'int64': 'Int64', 'float32': 'Float32', 'float64': 'Float64',
+}
+
+
+def _write_rolled_vrt(src, crs, col: int, width: int, west: float) -> str:
+    """A VRT of the global raster ``src`` whose columns start at
+    ``col`` and wrap around (``width`` columns, west edge ``west``).
+    Returns its path, a temporary file next to the other working
+    files (a shared directory under MPI, see ``TMPDIR``)."""
+
+    tr = src.transform
+    name = escape(str(src.name))
+    rects = [(col, 0, width - col)]
+    if col > 0:
+        rects.append((0, width - col, col))
+    bands = []
+    for i in range(1, src.count + 1):
+        dtype = src.dtypes[i - 1]
+        nodata = src.nodatavals[i - 1]
+        desc = src.descriptions[i - 1]
+        parts = [f'  <VRTRasterBand dataType="{_GDAL_TYPES[dtype]}" '
+                 f'band="{i}">']
+        if nodata is not None:
+            parts.append(f'    <NoDataValue>{nodata!r}</NoDataValue>')
+        if desc:
+            parts.append(f'    <Description>{escape(desc)}</Description>')
+        for x_src, x_dst, n_cols in rects:
+            parts.append(
+                f'    <SimpleSource>\n'
+                f'      <SourceFilename relativeToVRT="0">{name}'
+                f'</SourceFilename>\n'
+                f'      <SourceBand>{i}</SourceBand>\n'
+                f'      <SrcRect xOff="{x_src}" yOff="0" xSize="{n_cols}" '
+                f'ySize="{src.height}"/>\n'
+                f'      <DstRect xOff="{x_dst}" yOff="0" xSize="{n_cols}" '
+                f'ySize="{src.height}"/>\n'
+                f'    </SimpleSource>')
+        parts.append('  </VRTRasterBand>')
+        bands.append('\n'.join(parts))
+    xml = (
+        f'<VRTDataset rasterXSize="{width}" rasterYSize="{src.height}">\n'
+        f'  <SRS>{escape(crs.to_wkt())}</SRS>\n'
+        f'  <GeoTransform>{west!r}, {tr.a!r}, 0.0, {tr.f!r}, 0.0, {tr.e!r}'
+        f'</GeoTransform>\n'
+        + '\n'.join(bands) + '\n</VRTDataset>\n')
+    pathlib.Path(tmpdir).mkdir(parents=True, exist_ok=True)
+    tmpfd, path = tempfile.mkstemp(prefix=tmpdir, suffix='.vrt')
+    with os.fdopen(tmpfd, 'w', encoding='utf-8') as fh:
+        fh.write(xml)
+    return path
 
 
 class RasterPath:
@@ -1128,6 +1185,104 @@ class Raster:
 
         return self.src.read_masks(i)
 
+    def wraps_globe(self) -> bool:
+        """Whether the raster is geographic and covers all 360° of
+        longitude (a global DEM, cut at one meridian, often ±180)."""
+
+        if self.crs is None or not self.crs.is_geographic:
+            return False
+        tr = self.src.transform
+        if tr.b != 0 or tr.d != 0 or tr.a <= 0:
+            return False
+        # pixels or grid lines (one more column, the first repeated)
+        return abs(self.src.width * tr.a - 360.0) <= 1.01 * tr.a
+
+    def roll_lon(self, lon_min: float) -> bool:
+        """Show a global raster (see ``wraps_globe``) with longitudes
+        from ``lon_min`` to ``lon_min + 360``, in-place.
+
+        The two parts on either side of ``lon_min`` swap places. The
+        raster is read through a GDAL VRT (no data copied); a raster
+        already modified is copied to a new file instead.
+
+        Parameters
+        ----------
+        lon_min : float
+            Western edge of the longitudes wanted, e.g. 0 for '0-360'
+            or -180 for '-180..180'. The edge moves to the nearest
+            pixel boundary.
+
+        Returns
+        -------
+        bool
+            False when the raster is not global or already starts at
+            ``lon_min``.
+        """
+
+        if not self.wraps_globe():
+            return False
+        src = self.src
+        tr = src.transform
+        res = tr.a
+        width = min(int(round(360.0 / res)), src.width)
+        col = int(round(((lon_min - tr.c) % 360.0) / res)) % width
+        west = tr.c + col * res
+        west -= 360.0 * round((west - lon_min) / 360.0)
+        if col == 0 and abs(west - tr.c) < 0.5 * res:
+            return False
+
+        vrt_path = _write_rolled_vrt(src, self.crs, col, width, west)
+        if self.__dict__.get('tmpfile') is None:
+            # the VRT reads the input file, which stays in place
+            self._tmpfile = vrt_path
+            return True
+        # the VRT reads the working file, which is replaced: copy
+        tmpfd, tif_path = tempfile.mkstemp(prefix=tmpdir)
+        os.close(tmpfd)
+        try:
+            rasterio.shutil.copy(vrt_path, tif_path, driver='GTiff',
+                                 BIGTIFF='IF_SAFER', TILED='YES')
+        finally:
+            pathlib.Path(vrt_path).unlink()
+        self._tmpfile = tif_path
+        return True
+
+    def clip_to_domain(
+            self,
+            shape: Union[Polygon, MultiPolygon],
+            crs: Union[str, CRS, None] = None
+            ) -> bool:
+        """Clip the raster in-place to a domain ``shape``.
+
+        A global raster (see ``wraps_globe``) is first shown with the
+        domain's longitudes (``roll_lon``), so a domain across the
+        meridian where it is cut gets both of its sides.
+
+        Parameters
+        ----------
+        shape : Polygon or MultiPolygon
+            Domain to clip to.
+        crs : str or CRS or None, default=None
+            CRS of ``shape``; None for the raster's own.
+
+        Returns
+        -------
+        bool
+            False when the raster does not meet ``shape``.
+        """
+
+        if crs is not None and not CRS.from_user_input(crs).equals(self.crs):
+            transformer = Transformer.from_crs(crs, self.crs, always_xy=True)
+            shape = ops.transform(transformer.transform, shape)
+        geodesy.roll_to_domain(self, shape)
+        try:
+            self.clip(shape)
+        except ValueError as err:
+            # the raster does not intersect the shape
+            _logger.debug(err)
+            return False
+        return True
+
     def warp(self,
              dst_crs: Union[CRS, str],
              nprocs: int = -1
@@ -1980,6 +2135,50 @@ class Raster:
         """Set `overlap`"""
 
         self._overlap = overlap
+
+
+def roll_raster_lon(src, dst, lon_convention='0-360', **creation_options):
+    """Write a copy of the global raster ``src`` with longitudes in
+    ``lon_convention``.
+
+    A global DEM (e.g. GEBCO) is usually stored in -180..180, cut at
+    180. ``Geom`` and ``Hfun`` already read such a DEM in the domain's
+    convention when they clip it to a base shape; this writes the
+    rolled copy once, e.g. to reuse it or to look at it.
+
+    Parameters
+    ----------
+    src : path-like
+        Global raster in a geographic CRS (covering 360° of
+        longitude).
+    dst : path-like
+        Output GeoTIFF.
+    lon_convention : '0-360' or '-180..180', default='0-360'
+        Longitudes of the copy.
+    **creation_options
+        GeoTIFF creation options (default: tiled, BIGTIFF if needed).
+
+    Raises
+    ------
+    ValueError
+        If ``src`` is not a global geographic raster.
+    """
+
+    lon_convention = geodesy.check_lon_convention(lon_convention)
+    if lon_convention == geodesy.AUTO:
+        raise ValueError("lon_convention must be '0-360' or '-180..180'")
+    raster = Raster(src)
+    if not raster.wraps_globe():
+        raise ValueError(
+            f"{src} is not a global raster in a geographic CRS (360° of "
+            f"longitude); nothing to roll.")
+    raster.roll_lon(geodesy.lon_min_of(lon_convention))
+    options = {'TILED': 'YES', 'BIGTIFF': 'IF_SAFER',
+               'COMPRESS': 'DEFLATE', **creation_options}
+    rasterio.shutil.copy(raster.tmpfile, dst, driver='GTiff', **options)
+    _logger.info(f"Wrote {dst}: longitudes "
+                 f"{geodesy.lon_min_of(lon_convention):g} to "
+                 f"{geodesy.lon_min_of(lon_convention) + 360:g}")
 
 
 def get_iter_windows(
