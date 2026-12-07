@@ -72,7 +72,7 @@ class TestRasterRoll(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         d = Path(cls.tmp.name)
         cls.globe = _write_global(d / 'globe.tif')
         cls.grid_lines = _write_global(d / 'grid_lines.tif', extra_column=True)
@@ -118,7 +118,7 @@ class TestRasterRoll(unittest.TestCase):
         self.assertAlmostEqual(raster.src.bounds.left, 0.0)
 
     def test_roll_raster_lon(self):
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             out = Path(d) / 'rolled.tif'
             roll_raster_lon(self.globe, out)
             rolled = Raster(str(out))
@@ -142,7 +142,7 @@ class TestGlobalRasterAcross180(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         d = Path(cls.tmp.name)
         cls.globe = _write_global(d / 'globe.tif')
         cls.rolled = str(d / 'rolled.tif')
@@ -235,7 +235,7 @@ class TestOtherDomains(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         d = Path(cls.tmp.name)
         cls.globe = _write_global(d / 'globe.tif')
         cls.globe_360 = _write_global(d / 'globe_360.tif', west=0.0)
