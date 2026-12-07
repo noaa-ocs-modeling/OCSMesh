@@ -197,28 +197,8 @@ class GeomCollector(BaseGeom):
                 geom = in_item
             # pylint: disable=R0801
             elif isinstance(in_item, Raster):
-                if self._base_shape:
-                    clip_shape = self._base_shape
-                    if not self._base_shape_crs.equals(in_item.crs):
-                        transformer = Transformer.from_crs(
-                            self._base_shape_crs, in_item.crs, always_xy=True)
-                        clip_shape = ops.transform(
-                                transformer.transform, clip_shape)
-                    try:
-                        in_item.clip(clip_shape)
-                    except ValueError as err:
-                        # This raster does not intersect shape
-                        _logger.debug(err)
-                        continue
-
-                elif self._base_mesh:
-                    try:
-                        in_item.clip(self._base_mesh.get_bbox(crs=in_item.crs))
-                    except ValueError as err:
-                        # This raster does not intersect shape
-                        _logger.debug(err)
-                        continue
-
+                if not self._clip_to_base(in_item):
+                    continue
                 geom = RasterGeom(in_item, **self._elev_info)
 
             elif isinstance(in_item, BaseMesh):
@@ -228,28 +208,8 @@ class GeomCollector(BaseGeom):
                 in_item = str(in_item)
                 if in_item.endswith('.tif'):
                     raster = Raster(in_item)
-                    if self._base_shape:
-                        clip_shape = self._base_shape
-                        if not self._base_shape_crs.equals(raster.crs):
-                            transformer = Transformer.from_crs(
-                                self._base_shape_crs, raster.crs, always_xy=True)
-                            clip_shape = ops.transform(
-                                    transformer.transform, clip_shape)
-                        try:
-                            raster.clip(clip_shape)
-                        except ValueError as err:
-                            # This raster does not intersect shape
-                            _logger.debug(err)
-                            continue
-
-                    elif self._base_mesh:
-                        try:
-                            raster.clip(self._base_mesh.get_bbox(crs=raster.crs))
-                        except ValueError as err:
-                            # This raster does not intersect shape
-                            _logger.debug(err)
-                            continue
-
+                    if not self._clip_to_base(raster):
+                        continue
                     geom = RasterGeom(raster, **self._elev_info)
 
                 elif in_item.endswith(
@@ -264,6 +224,18 @@ class GeomCollector(BaseGeom):
         self._lon_convention = geodesy.pick_lon_convention(
             self._input_lonlat_bounds(), lon_convention)
         self._lon_min = geodesy.lon_min_of(self._lon_convention)
+
+    def _clip_to_base(self, raster: Raster) -> bool:
+        """Clip ``raster`` to the base shape (or base mesh bbox).
+        Returns False when it does not intersect them."""
+
+        if self._base_shape:
+            return raster.clip_to_domain(
+                self._base_shape, self._base_shape_crs)
+        if self._base_mesh:
+            return raster.clip_to_domain(
+                self._base_mesh.get_bbox(crs=raster.crs))
+        return True
 
     def _input_lonlat_bounds(self) -> List[Tuple[float, ...]]:
         """EPSG:4326 extents of the inputs (``west <= east``), for the

@@ -446,6 +446,10 @@ class GeomCombine:
             # Can cause issue with bbox(?)
             if not self._calc_crs.equals(rast.crs):
                 rast.warp(dst_crs=self._warp_crs())
+            if self._geographic_calc():
+                # A global DEM, cut at one meridian (often 180), in
+                # the domain's longitudes: one piece across 180
+                rast.roll_lon(self._lon_min)
 
             _logger.info("Clipping to basemesh size if needed...")
             rast_box = self._raster_box(rast)

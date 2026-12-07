@@ -642,3 +642,19 @@ def geometry_bounds_list(geom, crs) -> list:
         return []
     return [geographic_bounds(crs, part.bounds)
             for part in shapely.get_parts(geom)]
+
+
+def roll_to_domain(raster, shape) -> bool:
+    """Show a global ``raster`` (see ``Raster.wraps_globe``) in the
+    longitude convention of ``shape`` (in the raster's CRS), in-place.
+
+    A global DEM is cut at one meridian (often ±180); a domain across
+    it would only meet one side of the cut. Returns whether the raster
+    changed.
+    """
+
+    if shape is None or shape.is_empty or not raster.wraps_globe():
+        return False
+    convention = pick_lon_convention(
+        geometry_bounds_list(shape, raster.crs))
+    return raster.roll_lon(lon_min_of(convention))

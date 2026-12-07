@@ -1836,29 +1836,23 @@ class HfunCollector(BaseHfun):
         tile that is all nodata gives no sizes, and its refinements
         (nothing detected) used to flatten the size function to hmin.
         """
+        # (a global DEM is first shown in the domain's longitudes)
+        clipped = False
         if self._base_shape:
-            clip_shape = self._base_shape
-            if not self._base_shape_crs.equals(raster.crs):
-                transformer = Transformer.from_crs(
-                    self._base_shape_crs, raster.crs, always_xy=True)
-                clip_shape = ops.transform(transformer.transform, clip_shape)
+            clipped = True
+            if not raster.clip_to_domain(
+                    self._base_shape, self._base_shape_crs):
+                return False
         elif self._base_mesh:
-            clip_shape = self._base_mesh.mesh.get_bbox(crs=raster.crs)
-        else:
-            clip_shape = None
-
-        if clip_shape is not None:
-            try:
-                raster.clip(clip_shape)
-            except ValueError as err:
-                # This raster does not intersect shape
-                _logger.debug(err)
+            clipped = True
+            if not raster.clip_to_domain(
+                    self._base_mesh.mesh.get_bbox(crs=raster.crs)):
                 return False
 
         if not _has_valid_data(raster):
             warnings.warn(
                 f"Raster {raster.path} has no valid data"
-                f"{' inside the base shape' if clip_shape is not None else ''}"
+                f"{' inside the base shape' if clipped else ''}"
                 "; it is not used for the size function.")
             return False
         return True
