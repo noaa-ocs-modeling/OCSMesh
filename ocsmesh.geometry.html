@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Domain definition &mdash; ocsmesh 3.1.0 documentation</title>
+  <title>Domain definition &mdash; ocsmesh 3.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
 
@@ -48,6 +48,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.Geom.is_valid_type"><code class="docutils literal notranslate"><span class="pre">Geom.is_valid_type()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.Geom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">Geom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.Geom.crs"><code class="docutils literal notranslate"><span class="pre">Geom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.Geom.geoseries"><code class="docutils literal notranslate"><span class="pre">Geom.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.Geom.multipolygon"><code class="docutils literal notranslate"><span class="pre">Geom.multipolygon</span></code></a></li>
 </ul>
 </li>
@@ -55,6 +56,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.RasterGeom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">RasterGeom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.RasterGeom.raster"><code class="docutils literal notranslate"><span class="pre">RasterGeom.raster</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.RasterGeom.crs"><code class="docutils literal notranslate"><span class="pre">RasterGeom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.RasterGeom.geoseries"><code class="docutils literal notranslate"><span class="pre">RasterGeom.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.RasterGeom.make_plot"><code class="docutils literal notranslate"><span class="pre">RasterGeom.make_plot()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.RasterGeom.multipolygon"><code class="docutils literal notranslate"><span class="pre">RasterGeom.multipolygon</span></code></a></li>
 </ul>
@@ -63,6 +65,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.MeshGeom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">MeshGeom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.MeshGeom.mesh"><code class="docutils literal notranslate"><span class="pre">MeshGeom.mesh</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.MeshGeom.crs"><code class="docutils literal notranslate"><span class="pre">MeshGeom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.MeshGeom.geoseries"><code class="docutils literal notranslate"><span class="pre">MeshGeom.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.MeshGeom.multipolygon"><code class="docutils literal notranslate"><span class="pre">MeshGeom.multipolygon</span></code></a></li>
 </ul>
 </li>
@@ -70,6 +73,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.PolygonGeom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.PolygonGeom.polygon"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.polygon</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.PolygonGeom.crs"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.PolygonGeom.geoseries"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.PolygonGeom.multipolygon"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.multipolygon</span></code></a></li>
 </ul>
 </li>
@@ -77,12 +81,15 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.MultiPolygonGeom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">MultiPolygonGeom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.MultiPolygonGeom.multipolygon"><code class="docutils literal notranslate"><span class="pre">MultiPolygonGeom.multipolygon</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.MultiPolygonGeom.crs"><code class="docutils literal notranslate"><span class="pre">MultiPolygonGeom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.MultiPolygonGeom.geoseries"><code class="docutils literal notranslate"><span class="pre">MultiPolygonGeom.geoseries()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.geom.GeomCollector"><code class="docutils literal notranslate"><span class="pre">GeomCollector</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.GeomCollector.lon_convention"><code class="docutils literal notranslate"><span class="pre">GeomCollector.lon_convention</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.GeomCollector.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">GeomCollector.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.GeomCollector.add_patch"><code class="docutils literal notranslate"><span class="pre">GeomCollector.add_patch()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.GeomCollector.crs"><code class="docutils literal notranslate"><span class="pre">GeomCollector.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.GeomCollector.geoseries"><code class="docutils literal notranslate"><span class="pre">GeomCollector.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.geom.GeomCollector.multipolygon"><code class="docutils literal notranslate"><span class="pre">GeomCollector.multipolygon</span></code></a></li>
 </ul>
 </li>
@@ -92,6 +99,7 @@
 <li class="toctree-l1"><a class="reference internal" href="parallel.html">Parallel and MPI execution</a></li>
 <li class="toctree-l1"><a class="reference internal" href="resampling.html">DEM resampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="splitting.html">Splitting channel and contour detection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metric_crs.html">Metric CRS</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.mesh.html">Mesh representation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.utilities.html">Utility classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.command_line.html">Command line interface</a></li>
@@ -175,20 +183,20 @@ correct geometry type</p>
 <p class="rubric">Methods</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.Geom.get_multipolygon" title="ocsmesh.geom.Geom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.Geom.geoseries" title="ocsmesh.geom.Geom.geoseries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geoseries</span></code></a>([metric_crs])</p></td>
+<td><p>The geometry as a GeoSeries in its metric CRS.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.geom.Geom.get_multipolygon" title="ocsmesh.geom.Geom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
 <td><p>Calculate the <cite>shapely</cite> representation of the geometry</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.geom.Geom.is_valid_type" title="ocsmesh.geom.Geom.is_valid_type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_valid_type</span></code></a>(geom)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.Geom.is_valid_type" title="ocsmesh.geom.Geom.is_valid_type"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_valid_type</span></code></a>(geom)</p></td>
 <td><p>Checks if an object is a valid geometry type</p></td>
 </tr>
 </tbody>
 </table>
 <table class="docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><strong>geoseries</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><strong>msh_t</strong></p></td>
+<tr class="row-odd"><td><p><strong>msh_t</strong></p></td>
 <td></td>
 </tr>
 </tbody>
@@ -219,6 +227,16 @@ object.</p>
 <dt class="sig sig-object py" id="ocsmesh.geom.Geom.crs">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">crs</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">CRS</span></em><a class="headerlink" href="#ocsmesh.geom.Geom.crs" title="Permalink to this definition"></a></dt>
 <dd><p>Read-only attribute for CRS of the input geometry</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.geom.Geom.geoseries">
+<span class="sig-name descname"><span class="pre">geoseries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoSeries</span></span></span><a class="headerlink" href="#ocsmesh.geom.Geom.geoseries" title="Permalink to this definition"></a></dt>
+<dd><p>The geometry as a GeoSeries in its metric CRS.</p>
+<p><code class="docutils literal notranslate"><span class="pre">metric_crs</span></code> (‘auto’, ‘utm’ or a CRS, see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>) is chosen from the polygon vertices when
+the geometry is geographic; other keyword arguments go to
+<code class="docutils literal notranslate"><span class="pre">get_multipolygon</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -287,20 +305,20 @@ simulation domain</p>
 <p class="rubric">Methods</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.RasterGeom.get_multipolygon" title="ocsmesh.geom.RasterGeom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>([zmin, zmax])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.RasterGeom.geoseries" title="ocsmesh.geom.RasterGeom.geoseries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geoseries</span></code></a>([metric_crs])</p></td>
+<td><p>The geometry as a GeoSeries in its metric CRS.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.geom.RasterGeom.get_multipolygon" title="ocsmesh.geom.RasterGeom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>([zmin, zmax])</p></td>
 <td><p>Returns the <cite>shapely</cite> representation of the geometry</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.geom.RasterGeom.make_plot" title="ocsmesh.geom.RasterGeom.make_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_plot</span></code></a>([ax, show])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.RasterGeom.make_plot" title="ocsmesh.geom.RasterGeom.make_plot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_plot</span></code></a>([ax, show])</p></td>
 <td><p>Create a plot from the boundaries of the geometry polygon</p></td>
 </tr>
 </tbody>
 </table>
 <table class="docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><strong>geoseries</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><strong>msh_t</strong></p></td>
+<tr class="row-odd"><td><p><strong>msh_t</strong></p></td>
 <td></td>
 </tr>
 </tbody>
@@ -342,6 +360,16 @@ and maximum elevations of interest.</p>
 <dt class="sig sig-object py" id="ocsmesh.geom.RasterGeom.crs">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">crs</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">CRS</span></em><a class="headerlink" href="#ocsmesh.geom.RasterGeom.crs" title="Permalink to this definition"></a></dt>
 <dd><p>Read-only attribute returning the CRS of the source raster</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.geom.RasterGeom.geoseries">
+<span class="sig-name descname"><span class="pre">geoseries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoSeries</span></span></span><a class="headerlink" href="#ocsmesh.geom.RasterGeom.geoseries" title="Permalink to this definition"></a></dt>
+<dd><p>The geometry as a GeoSeries in its metric CRS.</p>
+<p><code class="docutils literal notranslate"><span class="pre">metric_crs</span></code> (‘auto’, ‘utm’ or a CRS, see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>) is chosen from the polygon vertices when
+the geometry is geographic; other keyword arguments go to
+<code class="docutils literal notranslate"><span class="pre">get_multipolygon</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -427,17 +455,17 @@ domain.</p>
 <p class="rubric">Methods</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.MeshGeom.get_multipolygon" title="ocsmesh.geom.MeshGeom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.MeshGeom.geoseries" title="ocsmesh.geom.MeshGeom.geoseries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geoseries</span></code></a>([metric_crs])</p></td>
+<td><p>The geometry as a GeoSeries in its metric CRS.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.geom.MeshGeom.get_multipolygon" title="ocsmesh.geom.MeshGeom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
 <td><p>Returns the <cite>shapely</cite> representation of the geometry</p></td>
 </tr>
 </tbody>
 </table>
 <table class="docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><strong>geoseries</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><strong>msh_t</strong></p></td>
+<tr class="row-odd"><td><p><strong>msh_t</strong></p></td>
 <td></td>
 </tr>
 </tbody>
@@ -475,6 +503,16 @@ support</p>
 <dt class="sig sig-object py" id="ocsmesh.geom.MeshGeom.crs">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">crs</span></span><a class="headerlink" href="#ocsmesh.geom.MeshGeom.crs" title="Permalink to this definition"></a></dt>
 <dd><p>Read-only attribute returning the CRS of the underlying mesh</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.geom.MeshGeom.geoseries">
+<span class="sig-name descname"><span class="pre">geoseries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoSeries</span></span></span><a class="headerlink" href="#ocsmesh.geom.MeshGeom.geoseries" title="Permalink to this definition"></a></dt>
+<dd><p>The geometry as a GeoSeries in its metric CRS.</p>
+<p><code class="docutils literal notranslate"><span class="pre">metric_crs</span></code> (‘auto’, ‘utm’ or a CRS, see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>) is chosen from the polygon vertices when
+the geometry is geographic; other keyword arguments go to
+<code class="docutils literal notranslate"><span class="pre">get_multipolygon</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -534,17 +572,17 @@ value as calling <cite>get_multipolygon</cite> without any arguments.</p>
 <p class="rubric">Methods</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.PolygonGeom.get_multipolygon" title="ocsmesh.geom.PolygonGeom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.PolygonGeom.geoseries" title="ocsmesh.geom.PolygonGeom.geoseries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geoseries</span></code></a>([metric_crs])</p></td>
+<td><p>The geometry as a GeoSeries in its metric CRS.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.geom.PolygonGeom.get_multipolygon" title="ocsmesh.geom.PolygonGeom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
 <td><p>Returns a <cite>MultiPolygon</cite> from the underlying <cite>shapely</cite> geometry</p></td>
 </tr>
 </tbody>
 </table>
 <table class="docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><strong>geoseries</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><strong>msh_t</strong></p></td>
+<tr class="row-odd"><td><p><strong>msh_t</strong></p></td>
 <td></td>
 </tr>
 </tbody>
@@ -580,6 +618,16 @@ support</p>
 <dt class="sig sig-object py" id="ocsmesh.geom.PolygonGeom.crs">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">crs</span></span><a class="headerlink" href="#ocsmesh.geom.PolygonGeom.crs" title="Permalink to this definition"></a></dt>
 <dd><p>Read-only attribute returning the CRS associated with the geometry</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.geom.PolygonGeom.geoseries">
+<span class="sig-name descname"><span class="pre">geoseries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoSeries</span></span></span><a class="headerlink" href="#ocsmesh.geom.PolygonGeom.geoseries" title="Permalink to this definition"></a></dt>
+<dd><p>The geometry as a GeoSeries in its metric CRS.</p>
+<p><code class="docutils literal notranslate"><span class="pre">metric_crs</span></code> (‘auto’, ‘utm’ or a CRS, see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>) is chosen from the polygon vertices when
+the geometry is geographic; other keyword arguments go to
+<code class="docutils literal notranslate"><span class="pre">get_multipolygon</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -618,17 +666,17 @@ value as calling <cite>get_multipolygon</cite> without any arguments.</p>
 <p class="rubric">Methods</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.MultiPolygonGeom.get_multipolygon" title="ocsmesh.geom.MultiPolygonGeom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.MultiPolygonGeom.geoseries" title="ocsmesh.geom.MultiPolygonGeom.geoseries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geoseries</span></code></a>([metric_crs])</p></td>
+<td><p>The geometry as a GeoSeries in its metric CRS.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.geom.MultiPolygonGeom.get_multipolygon" title="ocsmesh.geom.MultiPolygonGeom.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
 <td><p>Returns the underlying <cite>shapely</cite> MultiPolygon</p></td>
 </tr>
 </tbody>
 </table>
 <table class="docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><strong>geoseries</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><strong>msh_t</strong></p></td>
+<tr class="row-odd"><td><p><strong>msh_t</strong></p></td>
 <td></td>
 </tr>
 </tbody>
@@ -666,11 +714,21 @@ support</p>
 <dd><p>Read-only attribute for CRS of the input geometry</p>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.geom.MultiPolygonGeom.geoseries">
+<span class="sig-name descname"><span class="pre">geoseries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoSeries</span></span></span><a class="headerlink" href="#ocsmesh.geom.MultiPolygonGeom.geoseries" title="Permalink to this definition"></a></dt>
+<dd><p>The geometry as a GeoSeries in its metric CRS.</p>
+<p><code class="docutils literal notranslate"><span class="pre">metric_crs</span></code> (‘auto’, ‘utm’ or a CRS, see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>) is chosen from the polygon vertices when
+the geometry is geographic; other keyword arguments go to
+<code class="docutils literal notranslate"><span class="pre">get_multipolygon</span></code>.</p>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="ocsmesh.geom.GeomCollector">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ocsmesh.geom.</span></span><span class="sig-name descname"><span class="pre">GeomCollector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster" title="ocsmesh.raster.Raster"><span class="pre">Raster</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">BaseMesh</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="ocsmesh.mesh.html#ocsmesh.mesh.Mesh" title="ocsmesh.mesh.mesh.Mesh"><span class="pre">Mesh</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zmin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zmax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nprocs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_shape_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.geom.GeomCollector" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ocsmesh.geom.</span></span><span class="sig-name descname"><span class="pre">GeomCollector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster" title="ocsmesh.raster.Raster"><span class="pre">Raster</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">BaseMesh</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="ocsmesh.mesh.html#ocsmesh.mesh.Mesh" title="ocsmesh.mesh.mesh.Mesh"><span class="pre">Mesh</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zmin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zmax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nprocs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">chunk_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overlap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_shape_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lon_convention</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.geom.GeomCollector" title="Permalink to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeom</span></code></p>
 <p>Geometry object based on multiple input types</p>
 <p>Geometry type that merges the information from different types of
@@ -735,11 +793,21 @@ code.</p>
 </dd>
 <dt><strong>base_shape_crs: str or CRS, default=’EPSG:4326’</strong></dt><dd><p>CRS of the input <cite>base_shape</cite>.</p>
 </dd>
+<dt><strong>lon_convention</strong><span class="classifier">{‘auto’, ‘0-360’, ‘-180..180’}, default=’auto’</span></dt><dd><p>Longitudes of the geometry (<code class="docutils literal notranslate"><span class="pre">get_multipolygon</span></code>). ‘auto’
+decides from the extents of the inputs (DEMs, meshes,
+<code class="docutils literal notranslate"><span class="pre">base_shape</span></code>, <code class="docutils literal notranslate"><span class="pre">base_mesh</span></code>), as <code class="docutils literal notranslate"><span class="pre">Hfun</span></code> does: a domain
+crossing 180° gets ‘0-360’ (one polygon across 180, no false
+boundary there), one crossing 0 ‘-180..180’, and other
+domains keep their inputs’ own convention. Inputs in either
+convention are accepted. Read back as <code class="docutils literal notranslate"><span class="pre">lon_convention</span></code>.</p>
+</dd>
 </dl>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
 <dt><a class="reference internal" href="#ocsmesh.geom.GeomCollector.crs" title="ocsmesh.geom.GeomCollector.crs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">crs</span></code></a></dt><dd><p>Read-only attribute for CRS of the input geometry</p>
+</dd>
+<dt><a class="reference internal" href="#ocsmesh.geom.GeomCollector.lon_convention" title="ocsmesh.geom.GeomCollector.lon_convention"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lon_convention</span></code></a></dt><dd><p>‘0-360’ or ‘-180..180’: longitudes of the geometry (see the</p>
 </dd>
 <dt><a class="reference internal" href="#ocsmesh.geom.GeomCollector.multipolygon" title="ocsmesh.geom.GeomCollector.multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">multipolygon</span></code></a></dt><dd><p>Read-only attribute for <cite>shapely</cite> representation of the geometry</p>
 </dd>
@@ -752,21 +820,28 @@ code.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.GeomCollector.add_patch" title="ocsmesh.geom.GeomCollector.add_patch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_patch</span></code></a>([shape, level, contour_defn, ...])</p></td>
 <td><p>Specifies an area of geometry inputs to extract contours</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.geom.GeomCollector.get_multipolygon" title="ocsmesh.geom.GeomCollector.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.geom.GeomCollector.geoseries" title="ocsmesh.geom.GeomCollector.geoseries"><code class="xref py py-obj docutils literal notranslate"><span class="pre">geoseries</span></code></a>([metric_crs])</p></td>
+<td><p>The geometry as a GeoSeries in its metric CRS.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.geom.GeomCollector.get_multipolygon" title="ocsmesh.geom.GeomCollector.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>(**kwargs)</p></td>
 <td><p>Returns the <cite>shapely</cite> representation of the geometry</p></td>
 </tr>
 </tbody>
 </table>
 <table class="docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><strong>geoseries</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><strong>msh_t</strong></p></td>
+<tr class="row-odd"><td><p><strong>msh_t</strong></p></td>
 <td></td>
 </tr>
 </tbody>
 </table>
+<dl class="py property">
+<dt class="sig sig-object py" id="ocsmesh.geom.GeomCollector.lon_convention">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">lon_convention</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#ocsmesh.geom.GeomCollector.lon_convention" title="Permalink to this definition"></a></dt>
+<dd><p>‘0-360’ or ‘-180..180’: longitudes of the geometry (see the
+<code class="docutils literal notranslate"><span class="pre">lon_convention</span></code> argument).</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="ocsmesh.geom.GeomCollector.get_multipolygon">
 <span class="sig-name descname"><span class="pre">get_multipolygon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MultiPolygon</span></span></span><a class="headerlink" href="#ocsmesh.geom.GeomCollector.get_multipolygon" title="Permalink to this definition"></a></dt>
@@ -844,6 +919,16 @@ calculated on all the inputs.</p>
 <dt class="sig sig-object py" id="ocsmesh.geom.GeomCollector.crs">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">crs</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">CRS</span></em><a class="headerlink" href="#ocsmesh.geom.GeomCollector.crs" title="Permalink to this definition"></a></dt>
 <dd><p>Read-only attribute for CRS of the input geometry</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.geom.GeomCollector.geoseries">
+<span class="sig-name descname"><span class="pre">geoseries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">GeoSeries</span></span></span><a class="headerlink" href="#ocsmesh.geom.GeomCollector.geoseries" title="Permalink to this definition"></a></dt>
+<dd><p>The geometry as a GeoSeries in its metric CRS.</p>
+<p><code class="docutils literal notranslate"><span class="pre">metric_crs</span></code> (‘auto’, ‘utm’ or a CRS, see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>) is chosen from the polygon vertices when
+the geometry is geographic; other keyword arguments go to
+<code class="docutils literal notranslate"><span class="pre">get_multipolygon</span></code>.</p>
 </dd></dl>
 
 <dl class="py property">

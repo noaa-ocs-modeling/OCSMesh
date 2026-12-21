@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mesh size definition &mdash; ocsmesh 3.1.0 documentation</title>
+  <title>Mesh size definition &mdash; ocsmesh 3.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
 
@@ -51,6 +51,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster"><code class="docutils literal notranslate"><span class="pre">HfunRaster</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.metric_crs"><code class="docutils literal notranslate"><span class="pre">HfunRaster.metric_crs</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.meshdata"><code class="docutils literal notranslate"><span class="pre">HfunRaster.meshdata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.refine_on"><code class="docutils literal notranslate"><span class="pre">HfunRaster.refine_on()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.apply_added_constraints"><code class="docutils literal notranslate"><span class="pre">HfunRaster.apply_added_constraints()</span></code></a></li>
@@ -66,6 +67,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.bbox"><code class="docutils literal notranslate"><span class="pre">HfunRaster.bbox</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.chunk_size"><code class="docutils literal notranslate"><span class="pre">HfunRaster.chunk_size</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.clip"><code class="docutils literal notranslate"><span class="pre">HfunRaster.clip()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.clip_to_domain"><code class="docutils literal notranslate"><span class="pre">HfunRaster.clip_to_domain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.close"><code class="docutils literal notranslate"><span class="pre">HfunRaster.close()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.contourf"><code class="docutils literal notranslate"><span class="pre">HfunRaster.contourf()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.count"><code class="docutils literal notranslate"><span class="pre">HfunRaster.count</span></code></a></li>
@@ -104,6 +106,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.read_masks"><code class="docutils literal notranslate"><span class="pre">HfunRaster.read_masks()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.resample"><code class="docutils literal notranslate"><span class="pre">HfunRaster.resample()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.resampling_method"><code class="docutils literal notranslate"><span class="pre">HfunRaster.resampling_method</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.roll_lon"><code class="docutils literal notranslate"><span class="pre">HfunRaster.roll_lon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.sample"><code class="docutils literal notranslate"><span class="pre">HfunRaster.sample()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.save"><code class="docutils literal notranslate"><span class="pre">HfunRaster.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.shape"><code class="docutils literal notranslate"><span class="pre">HfunRaster.shape</span></code></a></li>
@@ -114,6 +117,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.values"><code class="docutils literal notranslate"><span class="pre">HfunRaster.values</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.warp"><code class="docutils literal notranslate"><span class="pre">HfunRaster.warp()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.width"><code class="docutils literal notranslate"><span class="pre">HfunRaster.width</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.wraps_globe"><code class="docutils literal notranslate"><span class="pre">HfunRaster.wraps_globe()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.x"><code class="docutils literal notranslate"><span class="pre">HfunRaster.x</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.xres"><code class="docutils literal notranslate"><span class="pre">HfunRaster.xres</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.y"><code class="docutils literal notranslate"><span class="pre">HfunRaster.y</span></code></a></li>
@@ -121,6 +125,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.hfun.HfunMesh"><code class="docutils literal notranslate"><span class="pre">HfunMesh</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunMesh.metric_crs"><code class="docutils literal notranslate"><span class="pre">HfunMesh.metric_crs</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunMesh.meshdata"><code class="docutils literal notranslate"><span class="pre">HfunMesh.meshdata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunMesh.size_from_mesh"><code class="docutils literal notranslate"><span class="pre">HfunMesh.size_from_mesh()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunMesh.apply_added_constraints"><code class="docutils literal notranslate"><span class="pre">HfunMesh.apply_added_constraints()</span></code></a></li>
@@ -134,6 +139,7 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.hfun.HfunCollector"><code class="docutils literal notranslate"><span class="pre">HfunCollector</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.lon_convention"><code class="docutils literal notranslate"><span class="pre">HfunCollector.lon_convention</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.meshdata"><code class="docutils literal notranslate"><span class="pre">HfunCollector.meshdata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.add_topo_bound_constraint"><code class="docutils literal notranslate"><span class="pre">HfunCollector.add_topo_bound_constraint()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.add_topo_func_constraint"><code class="docutils literal notranslate"><span class="pre">HfunCollector.add_topo_func_constraint()</span></code></a></li>
@@ -147,6 +153,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.add_feature"><code class="docutils literal notranslate"><span class="pre">HfunCollector.add_feature()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.execution_mode"><code class="docutils literal notranslate"><span class="pre">HfunCollector.execution_mode</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.msh_t"><code class="docutils literal notranslate"><span class="pre">HfunCollector.msh_t()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.metric_crs"><code class="docutils literal notranslate"><span class="pre">HfunCollector.metric_crs</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -154,6 +161,7 @@
 <li class="toctree-l1"><a class="reference internal" href="parallel.html">Parallel and MPI execution</a></li>
 <li class="toctree-l1"><a class="reference internal" href="resampling.html">DEM resampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="splitting.html">Splitting channel and contour detection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metric_crs.html">Metric CRS</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.mesh.html">Mesh representation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.utilities.html">Utility classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.command_line.html">Command line interface</a></li>
@@ -235,7 +243,7 @@ correct size function type</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ocsmesh.hfun.</span></span><span class="sig-name descname"><span class="pre">HfunRaster</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster" title="ocsmesh.raster.Raster"><span class="pre">Raster</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">hmin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hmax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ocsmesh.hfun.</span></span><span class="sig-name descname"><span class="pre">HfunRaster</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster" title="ocsmesh.raster.Raster"><span class="pre">Raster</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">hmin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hmax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster" title="Permalink to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseHfun</span></code>, <a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster" title="ocsmesh.raster.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a></p>
 <p>Raster based size function.</p>
 <p>Creates a raster based size function. The mesh size is specified
@@ -355,6 +363,13 @@ constraint applications are not capped off.</p>
 </dd>
 <dt><strong>verbosity</strong><span class="classifier">int, default=0</span></dt><dd><p>The verbosity of the outputs.</p>
 </dd>
+<dt><strong>initial_value</strong><span class="classifier">str or None, default=None</span></dt><dd><p>Path of a size function raster to start from (used by the
+collectors’ workers) instead of a new size function.</p>
+</dd>
+<dt><strong>metric_crs</strong><span class="classifier">‘auto’, ‘utm’ or CRS, default=’auto’</span></dt><dd><p>Where sizes and distances are measured (see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>). With ‘auto’ and ‘utm’, each window
+uses its own UTM zone; an explicit CRS is used everywhere.</p>
+</dd>
 </dl>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
@@ -382,6 +397,8 @@ constraint applications are not capped off.</p>
 <dt><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.is_masked" title="ocsmesh.hfun.HfunRaster.is_masked"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_masked</span></code></a></dt><dd><p>Read-only attribute indicating whether raster has missing data.</p>
 </dd>
 <dt><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.md5" title="ocsmesh.hfun.HfunRaster.md5"><code class="xref py py-obj docutils literal notranslate"><span class="pre">md5</span></code></a></dt><dd><p>Read-only attribute for the hash of working raster file content</p>
+</dd>
+<dt><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.metric_crs" title="ocsmesh.hfun.HfunRaster.metric_crs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">metric_crs</span></code></a></dt><dd><p>‘auto’, ‘utm’ or the CRS where sizes are measured.</p>
 </dd>
 <dt><strong>nodata</strong></dt><dd></dd>
 <dt><strong>nodatavals</strong></dt><dd></dd>
@@ -439,95 +456,101 @@ constraint applications are not capped off.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.clip" title="ocsmesh.hfun.HfunRaster.clip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clip</span></code></a>(geom)</p></td>
 <td><p>Clip raster data in-place, outside the specified shape.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.close" title="ocsmesh.hfun.HfunRaster.close"><code class="xref py py-obj docutils literal notranslate"><span class="pre">close</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.clip_to_domain" title="ocsmesh.hfun.HfunRaster.clip_to_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clip_to_domain</span></code></a>(shape[, crs])</p></td>
+<td><p>Clip the raster in-place to a domain <code class="docutils literal notranslate"><span class="pre">shape</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.close" title="ocsmesh.hfun.HfunRaster.close"><code class="xref py py-obj docutils literal notranslate"><span class="pre">close</span></code></a>()</p></td>
 <td><p>Delete source object</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.contourf" title="ocsmesh.hfun.HfunRaster.contourf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">contourf</span></code></a>([band, window, axes, vmin, vmax, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.contourf" title="ocsmesh.hfun.HfunRaster.contourf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">contourf</span></code></a>([band, window, axes, vmin, vmax, ...])</p></td>
 <td><p>Plot filled contour for raster data.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.dtype" title="ocsmesh.hfun.HfunRaster.dtype"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dtype</span></code></a>(i)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.dtype" title="ocsmesh.hfun.HfunRaster.dtype"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dtype</span></code></a>(i)</p></td>
 <td><p>Raster data type</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.fill_nodata" title="ocsmesh.hfun.HfunRaster.fill_nodata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_nodata</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.fill_nodata" title="ocsmesh.hfun.HfunRaster.fill_nodata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_nodata</span></code></a>()</p></td>
 <td><p>Fill missing values in the raster in-place</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.gaussian_filter" title="ocsmesh.hfun.HfunRaster.gaussian_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaussian_filter</span></code></a>(**kwargs)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.gaussian_filter" title="ocsmesh.hfun.HfunRaster.gaussian_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaussian_filter</span></code></a>(**kwargs)</p></td>
 <td><p>Apply Gaussian filter to the raster data in-place</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.generic_filter" title="ocsmesh.hfun.HfunRaster.generic_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generic_filter</span></code></a>(function, **kwargs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.generic_filter" title="ocsmesh.hfun.HfunRaster.generic_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generic_filter</span></code></a>(function, **kwargs)</p></td>
 <td><p>Apply Gaussian filter to the raster data in-place</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_bbox" title="ocsmesh.hfun.HfunRaster.get_bbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_bbox</span></code></a>([crs, output_type])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_bbox" title="ocsmesh.hfun.HfunRaster.get_bbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_bbox</span></code></a>([crs, output_type])</p></td>
 <td><p>Calculate the bounding box of the raster.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_channels" title="ocsmesh.hfun.HfunRaster.get_channels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_channels</span></code></a>([level, width, tolerance, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_channels" title="ocsmesh.hfun.HfunRaster.get_channels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_channels</span></code></a>([level, width, tolerance, ...])</p></td>
 <td><p>Calculate narrow width polygons based on specified input</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_contour" title="ocsmesh.hfun.HfunRaster.get_contour"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_contour</span></code></a>(level[, window])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_contour" title="ocsmesh.hfun.HfunRaster.get_contour"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_contour</span></code></a>(level[, window])</p></td>
 <td><p>Calculate contour lines for specified data level.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_multipolygon" title="ocsmesh.hfun.HfunRaster.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>([zmin, zmax, window, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_multipolygon" title="ocsmesh.hfun.HfunRaster.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>([zmin, zmax, window, ...])</p></td>
 <td><p>Calculate and return a multipolygon based on the raster data</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_values" title="ocsmesh.hfun.HfunRaster.get_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_values</span></code></a>([window, band])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_values" title="ocsmesh.hfun.HfunRaster.get_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_values</span></code></a>([window, band])</p></td>
 <td><p>Return the data stored at each point in the raster grid</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_window_bounds" title="ocsmesh.hfun.HfunRaster.get_window_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_bounds</span></code></a>(window)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_window_bounds" title="ocsmesh.hfun.HfunRaster.get_window_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_bounds</span></code></a>(window)</p></td>
 <td><p>Returns west, south, east, north bounds of the window</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_window_data" title="ocsmesh.hfun.HfunRaster.get_window_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_data</span></code></a>(window[, masked, band])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_window_data" title="ocsmesh.hfun.HfunRaster.get_window_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_data</span></code></a>(window[, masked, band])</p></td>
 <td><p>Return the positions and values of raster data for the window</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_window_transform" title="ocsmesh.hfun.HfunRaster.get_window_transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_transform</span></code></a>(window)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_window_transform" title="ocsmesh.hfun.HfunRaster.get_window_transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_transform</span></code></a>(window)</p></td>
 <td><p>Returns raster's affine transform calculated for the window</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_x" title="ocsmesh.hfun.HfunRaster.get_x"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_x</span></code></a>([window])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_x" title="ocsmesh.hfun.HfunRaster.get_x"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_x</span></code></a>([window])</p></td>
 <td><p>Get X positions of the raster grid.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_xy" title="ocsmesh.hfun.HfunRaster.get_xy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xy</span></code></a>([window])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_xy" title="ocsmesh.hfun.HfunRaster.get_xy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xy</span></code></a>([window])</p></td>
 <td><p>Get raster positions tuple array</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_xy_memcache" title="ocsmesh.hfun.HfunRaster.get_xy_memcache"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xy_memcache</span></code></a>(window, dst_crs)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_xy_memcache" title="ocsmesh.hfun.HfunRaster.get_xy_memcache"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xy_memcache</span></code></a>(window, dst_crs)</p></td>
 <td><p>Get the transformed locations of raster points.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_xyz" title="ocsmesh.hfun.HfunRaster.get_xyz"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xyz</span></code></a>([window, band])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_xyz" title="ocsmesh.hfun.HfunRaster.get_xyz"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xyz</span></code></a>([window, band])</p></td>
 <td><p>Return the data stored at each point in the raster grid</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_y" title="ocsmesh.hfun.HfunRaster.get_y"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_y</span></code></a>([window])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.get_y" title="ocsmesh.hfun.HfunRaster.get_y"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_y</span></code></a>([window])</p></td>
 <td><p>Get Y positions of the raster grid.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.iter_windows" title="ocsmesh.hfun.HfunRaster.iter_windows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iter_windows</span></code></a>([chunk_size, overlap])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.iter_windows" title="ocsmesh.hfun.HfunRaster.iter_windows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iter_windows</span></code></a>([chunk_size, overlap])</p></td>
 <td><p>Calculates sequence of windows for the raster</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.mask" title="ocsmesh.hfun.HfunRaster.mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mask</span></code></a>(shapes[, i])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.mask" title="ocsmesh.hfun.HfunRaster.mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mask</span></code></a>(shapes[, i])</p></td>
 <td><p>Mask data based on input shapes in-place</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.meshdata" title="ocsmesh.hfun.HfunRaster.meshdata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">meshdata</span></code></a>([window, verbosity, mesh_engine, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.meshdata" title="ocsmesh.hfun.HfunRaster.meshdata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">meshdata</span></code></a>([window, verbosity, mesh_engine, ...])</p></td>
 <td><p>Interpolates mesh size function on an unstructred mesh</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.modifying_raster" title="ocsmesh.hfun.HfunRaster.modifying_raster"><code class="xref py py-obj docutils literal notranslate"><span class="pre">modifying_raster</span></code></a>([use_src_meta])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.modifying_raster" title="ocsmesh.hfun.HfunRaster.modifying_raster"><code class="xref py py-obj docutils literal notranslate"><span class="pre">modifying_raster</span></code></a>([use_src_meta])</p></td>
 <td><p>Context manager for modifying and storing raster data</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.msh_t" title="ocsmesh.hfun.HfunRaster.msh_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">msh_t</span></code></a>(*args, **kwargs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.msh_t" title="ocsmesh.hfun.HfunRaster.msh_t"><code class="xref py py-obj docutils literal notranslate"><span class="pre">msh_t</span></code></a>(*args, **kwargs)</p></td>
 <td><p>Abstract method to generate hfun object.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.nodataval" title="ocsmesh.hfun.HfunRaster.nodataval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nodataval</span></code></a>(i)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.nodataval" title="ocsmesh.hfun.HfunRaster.nodataval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nodataval</span></code></a>(i)</p></td>
 <td><p>Value used for filling no-data points</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.pixel_size_m" title="ocsmesh.hfun.HfunRaster.pixel_size_m"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pixel_size_m</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.pixel_size_m" title="ocsmesh.hfun.HfunRaster.pixel_size_m"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pixel_size_m</span></code></a>()</p></td>
 <td><p>Approximate pixel size <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code> in metres.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.read" title="ocsmesh.hfun.HfunRaster.read"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read</span></code></a>(i[, masked])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.read" title="ocsmesh.hfun.HfunRaster.read"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read</span></code></a>(i[, masked])</p></td>
 <td><p>Read the data from raster opened file</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.read_masks" title="ocsmesh.hfun.HfunRaster.read_masks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_masks</span></code></a>([i])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.read_masks" title="ocsmesh.hfun.HfunRaster.read_masks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_masks</span></code></a>([i])</p></td>
 <td><p>Read existing masks on the raster data</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.refine_on" title="ocsmesh.hfun.HfunRaster.refine_on"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refine_on</span></code></a>(topo, apply)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.refine_on" title="ocsmesh.hfun.HfunRaster.refine_on"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refine_on</span></code></a>(topo, apply)</p></td>
 <td><p>Compute refinements on another grid and add them to this one.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.resample" title="ocsmesh.hfun.HfunRaster.resample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resample</span></code></a>(scaling_factor[, resampling_method])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.resample" title="ocsmesh.hfun.HfunRaster.resample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resample</span></code></a>(scaling_factor[, resampling_method])</p></td>
 <td><p>Resample raster data in-place based on a scaling factor</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.roll_lon" title="ocsmesh.hfun.HfunRaster.roll_lon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roll_lon</span></code></a>(lon_min)</p></td>
+<td><p>Show a global raster (see <code class="docutils literal notranslate"><span class="pre">wraps_globe</span></code>) with longitudes from <code class="docutils literal notranslate"><span class="pre">lon_min</span></code> to <code class="docutils literal notranslate"><span class="pre">lon_min</span> <span class="pre">+</span> <span class="pre">360</span></code>, in-place.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.sample" title="ocsmesh.hfun.HfunRaster.sample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample</span></code></a>(xy, i)</p></td>
 <td><p>Get value of the data in specified positions</p></td>
@@ -540,6 +563,9 @@ constraint applications are not capped off.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.warp" title="ocsmesh.hfun.HfunRaster.warp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">warp</span></code></a>(dst_crs[, nprocs])</p></td>
 <td><p>Reproject the raster data to specified <cite>dst_crs</cite> in-place</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.hfun.HfunRaster.wraps_globe" title="ocsmesh.hfun.HfunRaster.wraps_globe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wraps_globe</span></code></a>()</p></td>
+<td><p>Whether the raster is geographic and covers all 360° of longitude (a global DEM, cut at one meridian, often ±180).</p></td>
 </tr>
 </tbody>
 </table>
@@ -584,6 +610,12 @@ constraint applications are not capped off.</p>
 <p>All the points in the raster grid are set to have maximum
 <cite>np.float32</cite> value. The <cite>hmin</cite> and <cite>hmax</cite> arguments,
 even if provided, are not applied in during initialization.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster.metric_crs">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">metric_crs</span></span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.metric_crs" title="Permalink to this definition"></a></dt>
+<dd><p>‘auto’, ‘utm’ or the CRS where sizes are measured.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster.meshdata">
 <span class="sig-name descname"><span class="pre">meshdata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Window</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mesh_engine</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'gmsh'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stride</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">mesh_options</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MeshData</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.meshdata" title="Permalink to this definition"></a></dt>
@@ -847,6 +879,31 @@ outside the specified <cite>geom</cite> shape</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster.clip_to_domain">
+<span class="sig-name descname"><span class="pre">clip_to_domain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.clip_to_domain" title="Permalink to this definition"></a></dt>
+<dd><p>Clip the raster in-place to a domain <code class="docutils literal notranslate"><span class="pre">shape</span></code>.</p>
+<p>A global raster (see <code class="docutils literal notranslate"><span class="pre">wraps_globe</span></code>) is first shown with the
+domain’s longitudes (<code class="docutils literal notranslate"><span class="pre">roll_lon</span></code>), so a domain across the
+meridian where it is cut gets both of its sides.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>shape</strong><span class="classifier">Polygon or MultiPolygon</span></dt><dd><p>Domain to clip to.</p>
+</dd>
+<dt><strong>crs</strong><span class="classifier">str or CRS or None, default=None</span></dt><dd><p>CRS of <code class="docutils literal notranslate"><span class="pre">shape</span></code>; None for the raster’s own.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>bool</dt><dd><p>False when the raster does not meet <code class="docutils literal notranslate"><span class="pre">shape</span></code>.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster.close">
 <span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.close" title="Permalink to this definition"></a></dt>
 <dd><p>Delete source object</p>
@@ -1029,7 +1086,7 @@ contour plot object</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster.get_channels">
-<span class="sig-name descname"><span class="pre">get_channels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drop_small</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.get_channels" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_channels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drop_small</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.get_channels" title="Permalink to this definition"></a></dt>
 <dd><p>Calculate narrow width polygons based on specified input</p>
 <p>By using <cite>buffer</cite> functionality this method finds narrow
 regions of the domain. The <cite>level</cite> specifies at which data
@@ -1049,6 +1106,9 @@ region calculation.</p>
 </dd>
 <dt><strong>drop_small</strong><span class="classifier">bool, default=True</span></dt><dd><p>Drop narrow regions no larger than
 <code class="docutils literal notranslate"><span class="pre">utils.channel_min_area(width)</span></code>.</p>
+</dd>
+<dt><strong>metric_crs</strong><span class="classifier">CRS or None, default=None</span></dt><dd><p>CRS in which <code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> are measured;
+None (or ‘auto’/’utm’) for the UTM zone of the raster.</p>
 </dd>
 </dl>
 </dd>
@@ -1495,6 +1555,33 @@ pixel is nodata only if all the pixels it covers are.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster.roll_lon">
+<span class="sig-name descname"><span class="pre">roll_lon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lon_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.roll_lon" title="Permalink to this definition"></a></dt>
+<dd><p>Show a global raster (see <code class="docutils literal notranslate"><span class="pre">wraps_globe</span></code>) with longitudes
+from <code class="docutils literal notranslate"><span class="pre">lon_min</span></code> to <code class="docutils literal notranslate"><span class="pre">lon_min</span> <span class="pre">+</span> <span class="pre">360</span></code>, in-place.</p>
+<p>The two parts on either side of <code class="docutils literal notranslate"><span class="pre">lon_min</span></code> swap places. The
+raster is read through a GDAL VRT (no data copied); a raster
+already modified is copied to a new file instead.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>lon_min</strong><span class="classifier">float</span></dt><dd><p>Western edge of the longitudes wanted, e.g. 0 for ‘0-360’
+or -180 for ‘-180..180’. The edge moves to the nearest
+pixel boundary.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>bool</dt><dd><p>False when the raster is not global or already starts at
+<code class="docutils literal notranslate"><span class="pre">lon_min</span></code>.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster.sample">
 <span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">i</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.sample" title="Permalink to this definition"></a></dt>
 <dd><p>Get value of the data in specified positions</p>
@@ -1614,6 +1701,13 @@ pixel is nodata only if all the pixels it covers are.</p>
 <dd><p>Read-only attribute for the number of columns of raster grid</p>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster.wraps_globe">
+<span class="sig-name descname"><span class="pre">wraps_globe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.wraps_globe" title="Permalink to this definition"></a></dt>
+<dd><p>Whether the raster is geographic and covers all 360° of
+longitude (a global DEM, cut at one meridian, often ±180).</p>
+</dd></dl>
+
 <dl class="py property">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunRaster.x">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">x</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#ocsmesh.hfun.HfunRaster.x" title="Permalink to this definition"></a></dt>
@@ -1648,7 +1742,7 @@ pixel is nodata only if all the pixels it covers are.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunMesh">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ocsmesh.hfun.</span></span><span class="sig-name descname"><span class="pre">HfunMesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="ocsmesh.mesh.html#ocsmesh.mesh.Mesh" title="ocsmesh.mesh.mesh.Mesh"><span class="pre">Mesh</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.hfun.HfunMesh" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ocsmesh.hfun.</span></span><span class="sig-name descname"><span class="pre">HfunMesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="ocsmesh.mesh.html#ocsmesh.mesh.Mesh" title="ocsmesh.mesh.mesh.Mesh"><span class="pre">Mesh</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.hfun.HfunMesh" title="Permalink to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseHfun</span></code></p>
 <p>Mesh based size function.</p>
 <p>Creates a mesh based size function. The mesh size is specified
@@ -1708,6 +1802,10 @@ sizes of the mesh to be generated. Note the underlying
 mesh is not copied, it is overriden by methods in the
 object of this type.</p>
 </dd>
+<dt><strong>metric_crs</strong><span class="classifier">‘auto’, ‘utm’ or CRS, default=’auto’</span></dt><dd><p>Where sizes and distances are measured (see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>): an explicit CRS, else the UTM zone of
+the mesh.</p>
+</dd>
 </dl>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
@@ -1719,6 +1817,8 @@ object of this type.</p>
 <dt><a class="reference internal" href="#ocsmesh.hfun.HfunMesh.hmin" title="ocsmesh.hfun.HfunMesh.hmin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hmin</span></code></a></dt><dd><p>Read-only attribute for the minimum mesh size constraint</p>
 </dd>
 <dt><a class="reference internal" href="#ocsmesh.hfun.HfunMesh.mesh" title="ocsmesh.hfun.HfunMesh.mesh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mesh</span></code></a></dt><dd><p>Read-only attribute to reference to the input mesh</p>
+</dd>
+<dt><a class="reference internal" href="#ocsmesh.hfun.HfunMesh.metric_crs" title="ocsmesh.hfun.HfunMesh.metric_crs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">metric_crs</span></code></a></dt><dd><p>‘auto’, ‘utm’ or the CRS where sizes are measured.</p>
 </dd>
 </dl>
 </dd>
@@ -1773,6 +1873,12 @@ maximum is based on the values stored on the mesh.</p>
 <p>Note that currently object of this type holds onto a crs
 variable separate from <cite>mesh.crs</cite>. Because of this, if the
 user is not careful, one might run into unexpected behavior!</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="ocsmesh.hfun.HfunMesh.metric_crs">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">metric_crs</span></span><a class="headerlink" href="#ocsmesh.hfun.HfunMesh.metric_crs" title="Permalink to this definition"></a></dt>
+<dd><p>‘auto’, ‘utm’ or the CRS where sizes are measured.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunMesh.meshdata">
 <span class="sig-name descname"><span class="pre">meshdata</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MeshData</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunMesh.meshdata" title="Permalink to this definition"></a></dt>
@@ -1909,13 +2015,17 @@ the size function.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunCollector">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ocsmesh.hfun.</span></span><span class="sig-name descname"><span class="pre">HfunCollector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster" title="ocsmesh.raster.Raster"><span class="pre">Raster</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="ocsmesh.mesh.html#ocsmesh.mesh.EuclideanMesh2D" title="ocsmesh.mesh.mesh.EuclideanMesh2D"><span class="pre">EuclideanMesh2D</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="ocsmesh.mesh.html#ocsmesh.mesh.Mesh" title="ocsmesh.mesh.mesh.Mesh"><span class="pre">Mesh</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hmin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hmax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nprocs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'exact'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'fast'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'exact'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_as_hfun</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_shape_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">execution_mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'serial'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'parallel'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'mpi'</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resampling_factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resampling_method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'average'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split_halo</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.hfun.HfunCollector" title="Permalink to this definition"></a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ocsmesh.hfun.</span></span><span class="sig-name descname"><span class="pre">HfunCollector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Iterable</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster" title="ocsmesh.raster.Raster"><span class="pre">Raster</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="ocsmesh.mesh.html#ocsmesh.mesh.EuclideanMesh2D" title="ocsmesh.mesh.mesh.EuclideanMesh2D"><span class="pre">EuclideanMesh2D</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="ocsmesh.mesh.html#ocsmesh.mesh.Mesh" title="ocsmesh.mesh.mesh.Mesh"><span class="pre">Mesh</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hmin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hmax</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nprocs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbosity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'exact'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'fast'</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'exact'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_as_hfun</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_shape_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">execution_mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'serial'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'parallel'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'mpi'</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resampling_factor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resampling_method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'average'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split_halo</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lon_convention</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.hfun.HfunCollector" title="Permalink to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseHfun</span></code></p>
 <p>Define size function based on multiple inputs of different types</p>
 <dl class="field-list simple">
 <dt class="field-odd">Attributes<span class="colon">:</span></dt>
 <dd class="field-odd"><dl class="simple">
 <dt><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.execution_mode" title="ocsmesh.hfun.HfunCollector.execution_mode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">execution_mode</span></code></a></dt><dd><p>Gets the current execution mode for refinements (‘serial’ or ‘parallel’).</p>
+</dd>
+<dt><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.lon_convention" title="ocsmesh.hfun.HfunCollector.lon_convention"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lon_convention</span></code></a></dt><dd><p>‘0-360’ or ‘-180..180’: longitudes of the geographic</p>
+</dd>
+<dt><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.metric_crs" title="ocsmesh.hfun.HfunCollector.metric_crs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">metric_crs</span></code></a></dt><dd><p>‘auto’, ‘utm’ or the CRS where sizes are measured.</p>
 </dd>
 </dl>
 </dd>
@@ -2035,11 +2145,34 @@ around the part it keeps. <cite>None</cite> derives it from the
 definitions: the channel width (plus its simplification
 tolerance) and a few pixels.</p>
 </dd>
+<dt><strong>metric_crs</strong><span class="classifier">‘auto’, ‘utm’ or CRS, default=’auto’</span></dt><dd><p>Where sizes and distances are measured (see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>). ‘auto’: the composite size function
+is projected to UTM when UTM’s worst size error over the
+domain is at most 0.5%, else to the conformal projection
+fitted to the domain with the smallest error; refinements
+use the UTM zone of each window. ‘utm’: UTM throughout. A
+CRS (e.g. ‘EPSG:3338’): that CRS for everything.</p>
+</dd>
+<dt><strong>lon_convention</strong><span class="classifier">{‘auto’, ‘0-360’, ‘-180..180’}, default=’auto’</span></dt><dd><p>Longitudes of the geographic intermediate results (each
+input’s meshdata, the composites’ footprints and clip
+shapes). ‘auto’ decides from the extents of the inputs
+(DEMs, meshes, <code class="docutils literal notranslate"><span class="pre">base_shape</span></code>, <code class="docutils literal notranslate"><span class="pre">base_mesh</span></code>): the largest
+arc of longitude none of them covers is outside the domain;
+a domain crossing 180° works in ‘0-360’, one crossing 0 in
+‘-180..180’, and other domains keep their inputs’ own
+convention. The decision is logged and can be read back as
+<code class="docutils literal notranslate"><span class="pre">lon_convention</span></code>. Inputs in either convention are
+accepted whatever it is.</p>
+</dd>
 </dl>
 </dd>
 <dt class="field-even">Attributes<span class="colon">:</span></dt>
 <dd class="field-even"><dl class="simple">
 <dt><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.execution_mode" title="ocsmesh.hfun.HfunCollector.execution_mode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">execution_mode</span></code></a></dt><dd><p>Gets the current execution mode for refinements (‘serial’ or ‘parallel’).</p>
+</dd>
+<dt><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.lon_convention" title="ocsmesh.hfun.HfunCollector.lon_convention"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lon_convention</span></code></a></dt><dd><p>‘0-360’ or ‘-180..180’: longitudes of the geographic</p>
+</dd>
+<dt><a class="reference internal" href="#ocsmesh.hfun.HfunCollector.metric_crs" title="ocsmesh.hfun.HfunCollector.metric_crs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">metric_crs</span></code></a></dt><dd><p>‘auto’, ‘utm’ or the CRS where sizes are measured.</p>
 </dd>
 </dl>
 </dd>
@@ -2085,6 +2218,14 @@ tolerance) and a few pixels.</p>
 </tr>
 </tbody>
 </table>
+<dl class="py property">
+<dt class="sig sig-object py" id="ocsmesh.hfun.HfunCollector.lon_convention">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">lon_convention</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#ocsmesh.hfun.HfunCollector.lon_convention" title="Permalink to this definition"></a></dt>
+<dd><p>‘0-360’ or ‘-180..180’: longitudes of the geographic
+intermediate results (see the <code class="docutils literal notranslate"><span class="pre">lon_convention</span></code> argument).
+Under MPI, rank 0’s is the one used for the domain.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunCollector.meshdata">
 <span class="sig-name descname"><span class="pre">meshdata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MeshData</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunCollector.meshdata" title="Permalink to this definition"></a></dt>
@@ -2530,6 +2671,12 @@ Defaults to ‘serial’ if not previously set.</p>
 <dt class="sig sig-object py" id="ocsmesh.hfun.HfunCollector.msh_t">
 <span class="sig-name descname"><span class="pre">msh_t</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">MeshData</span></span></span><a class="headerlink" href="#ocsmesh.hfun.HfunCollector.msh_t" title="Permalink to this definition"></a></dt>
 <dd><p>Abstract method to generate hfun object.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ocsmesh.hfun.HfunCollector.metric_crs">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">metric_crs</span></span><a class="headerlink" href="#ocsmesh.hfun.HfunCollector.metric_crs" title="Permalink to this definition"></a></dt>
+<dd><p>‘auto’, ‘utm’ or the CRS where sizes are measured.</p>
 </dd></dl>
 
 </dd></dl>

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OCSMesh &mdash; ocsmesh 3.1.0 documentation</title>
+  <title>OCSMesh &mdash; ocsmesh 3.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
 
@@ -47,6 +47,7 @@
 <li class="toctree-l1"><a class="reference internal" href="parallel.html">Parallel and MPI execution</a></li>
 <li class="toctree-l1"><a class="reference internal" href="resampling.html">DEM resampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="splitting.html">Splitting channel and contour detection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metric_crs.html">Metric CRS</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.mesh.html">Mesh representation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.utilities.html">Utility classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.command_line.html">Command line interface</a></li>
@@ -224,6 +225,7 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.Geom.is_valid_type"><code class="docutils literal notranslate"><span class="pre">Geom.is_valid_type()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.Geom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">Geom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.Geom.crs"><code class="docutils literal notranslate"><span class="pre">Geom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.Geom.geoseries"><code class="docutils literal notranslate"><span class="pre">Geom.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.Geom.multipolygon"><code class="docutils literal notranslate"><span class="pre">Geom.multipolygon</span></code></a></li>
 </ul>
 </li>
@@ -231,6 +233,7 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.RasterGeom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">RasterGeom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.RasterGeom.raster"><code class="docutils literal notranslate"><span class="pre">RasterGeom.raster</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.RasterGeom.crs"><code class="docutils literal notranslate"><span class="pre">RasterGeom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.RasterGeom.geoseries"><code class="docutils literal notranslate"><span class="pre">RasterGeom.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.RasterGeom.make_plot"><code class="docutils literal notranslate"><span class="pre">RasterGeom.make_plot()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.RasterGeom.multipolygon"><code class="docutils literal notranslate"><span class="pre">RasterGeom.multipolygon</span></code></a></li>
 </ul>
@@ -239,6 +242,7 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.MeshGeom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">MeshGeom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.MeshGeom.mesh"><code class="docutils literal notranslate"><span class="pre">MeshGeom.mesh</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.MeshGeom.crs"><code class="docutils literal notranslate"><span class="pre">MeshGeom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.MeshGeom.geoseries"><code class="docutils literal notranslate"><span class="pre">MeshGeom.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.MeshGeom.multipolygon"><code class="docutils literal notranslate"><span class="pre">MeshGeom.multipolygon</span></code></a></li>
 </ul>
 </li>
@@ -246,6 +250,7 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.PolygonGeom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.PolygonGeom.polygon"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.polygon</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.PolygonGeom.crs"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.PolygonGeom.geoseries"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.PolygonGeom.multipolygon"><code class="docutils literal notranslate"><span class="pre">PolygonGeom.multipolygon</span></code></a></li>
 </ul>
 </li>
@@ -253,12 +258,15 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.MultiPolygonGeom.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">MultiPolygonGeom.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.MultiPolygonGeom.multipolygon"><code class="docutils literal notranslate"><span class="pre">MultiPolygonGeom.multipolygon</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.MultiPolygonGeom.crs"><code class="docutils literal notranslate"><span class="pre">MultiPolygonGeom.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.MultiPolygonGeom.geoseries"><code class="docutils literal notranslate"><span class="pre">MultiPolygonGeom.geoseries()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector"><code class="docutils literal notranslate"><span class="pre">GeomCollector</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector.lon_convention"><code class="docutils literal notranslate"><span class="pre">GeomCollector.lon_convention</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector.get_multipolygon"><code class="docutils literal notranslate"><span class="pre">GeomCollector.get_multipolygon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector.add_patch"><code class="docutils literal notranslate"><span class="pre">GeomCollector.add_patch()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector.crs"><code class="docutils literal notranslate"><span class="pre">GeomCollector.crs</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector.geoseries"><code class="docutils literal notranslate"><span class="pre">GeomCollector.geoseries()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector.multipolygon"><code class="docutils literal notranslate"><span class="pre">GeomCollector.multipolygon</span></code></a></li>
 </ul>
 </li>
@@ -270,6 +278,7 @@ DOI : https://doi.org/10.25923/csba-m072
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster"><code class="docutils literal notranslate"><span class="pre">HfunRaster</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.metric_crs"><code class="docutils literal notranslate"><span class="pre">HfunRaster.metric_crs</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.meshdata"><code class="docutils literal notranslate"><span class="pre">HfunRaster.meshdata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.refine_on"><code class="docutils literal notranslate"><span class="pre">HfunRaster.refine_on()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.apply_added_constraints"><code class="docutils literal notranslate"><span class="pre">HfunRaster.apply_added_constraints()</span></code></a></li>
@@ -285,6 +294,7 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.bbox"><code class="docutils literal notranslate"><span class="pre">HfunRaster.bbox</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.chunk_size"><code class="docutils literal notranslate"><span class="pre">HfunRaster.chunk_size</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.clip"><code class="docutils literal notranslate"><span class="pre">HfunRaster.clip()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.clip_to_domain"><code class="docutils literal notranslate"><span class="pre">HfunRaster.clip_to_domain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.close"><code class="docutils literal notranslate"><span class="pre">HfunRaster.close()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.contourf"><code class="docutils literal notranslate"><span class="pre">HfunRaster.contourf()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.count"><code class="docutils literal notranslate"><span class="pre">HfunRaster.count</span></code></a></li>
@@ -323,6 +333,7 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.read_masks"><code class="docutils literal notranslate"><span class="pre">HfunRaster.read_masks()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.resample"><code class="docutils literal notranslate"><span class="pre">HfunRaster.resample()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.resampling_method"><code class="docutils literal notranslate"><span class="pre">HfunRaster.resampling_method</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.roll_lon"><code class="docutils literal notranslate"><span class="pre">HfunRaster.roll_lon()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.sample"><code class="docutils literal notranslate"><span class="pre">HfunRaster.sample()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.save"><code class="docutils literal notranslate"><span class="pre">HfunRaster.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.shape"><code class="docutils literal notranslate"><span class="pre">HfunRaster.shape</span></code></a></li>
@@ -333,6 +344,7 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.values"><code class="docutils literal notranslate"><span class="pre">HfunRaster.values</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.warp"><code class="docutils literal notranslate"><span class="pre">HfunRaster.warp()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.width"><code class="docutils literal notranslate"><span class="pre">HfunRaster.width</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.wraps_globe"><code class="docutils literal notranslate"><span class="pre">HfunRaster.wraps_globe()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.x"><code class="docutils literal notranslate"><span class="pre">HfunRaster.x</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.xres"><code class="docutils literal notranslate"><span class="pre">HfunRaster.xres</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.y"><code class="docutils literal notranslate"><span class="pre">HfunRaster.y</span></code></a></li>
@@ -340,6 +352,7 @@ DOI : https://doi.org/10.25923/csba-m072
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunMesh"><code class="docutils literal notranslate"><span class="pre">HfunMesh</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunMesh.metric_crs"><code class="docutils literal notranslate"><span class="pre">HfunMesh.metric_crs</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunMesh.meshdata"><code class="docutils literal notranslate"><span class="pre">HfunMesh.meshdata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunMesh.size_from_mesh"><code class="docutils literal notranslate"><span class="pre">HfunMesh.size_from_mesh()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunMesh.apply_added_constraints"><code class="docutils literal notranslate"><span class="pre">HfunMesh.apply_added_constraints()</span></code></a></li>
@@ -353,6 +366,7 @@ DOI : https://doi.org/10.25923/csba-m072
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector"><code class="docutils literal notranslate"><span class="pre">HfunCollector</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.lon_convention"><code class="docutils literal notranslate"><span class="pre">HfunCollector.lon_convention</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.meshdata"><code class="docutils literal notranslate"><span class="pre">HfunCollector.meshdata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.add_topo_bound_constraint"><code class="docutils literal notranslate"><span class="pre">HfunCollector.add_topo_bound_constraint()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.add_topo_func_constraint"><code class="docutils literal notranslate"><span class="pre">HfunCollector.add_topo_func_constraint()</span></code></a></li>
@@ -366,6 +380,7 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.add_feature"><code class="docutils literal notranslate"><span class="pre">HfunCollector.add_feature()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.execution_mode"><code class="docutils literal notranslate"><span class="pre">HfunCollector.execution_mode</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.msh_t"><code class="docutils literal notranslate"><span class="pre">HfunCollector.msh_t()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.metric_crs"><code class="docutils literal notranslate"><span class="pre">HfunCollector.metric_crs</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -389,6 +404,47 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l1"><a class="reference internal" href="splitting.html">Splitting channel and contour detection</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="splitting.html#windows-halo-and-core">Windows, halo and core</a></li>
 <li class="toctree-l2"><a class="reference internal" href="splitting.html#choosing-split-size">Choosing <code class="docutils literal notranslate"><span class="pre">split_size</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="metric_crs.html">Metric CRS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="metric_crs.html#domains-across-180">Domains across 180°</a></li>
+<li class="toctree-l2"><a class="reference internal" href="metric_crs.html#longitude-convention">Longitude convention</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="metric_crs.html#global-dems">Global DEMs</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.check_metric_crs"><code class="docutils literal notranslate"><span class="pre">check_metric_crs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.explicit"><code class="docutils literal notranslate"><span class="pre">explicit()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.wrap_lon"><code class="docutils literal notranslate"><span class="pre">wrap_lon()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.lon_arc"><code class="docutils literal notranslate"><span class="pre">lon_arc()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.lon_center"><code class="docutils literal notranslate"><span class="pre">lon_center()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.bounds_center"><code class="docutils literal notranslate"><span class="pre">bounds_center()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.utm_crs_at"><code class="docutils literal notranslate"><span class="pre">utm_crs_at()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.ellps_of"><code class="docutils literal notranslate"><span class="pre">ellps_of()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.sample_points"><code class="docutils literal notranslate"><span class="pre">sample_points()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.scale_error"><code class="docutils literal notranslate"><span class="pre">scale_error()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.pick_metric_crs"><code class="docutils literal notranslate"><span class="pre">pick_metric_crs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.estimate_bounds_utm"><code class="docutils literal notranslate"><span class="pre">estimate_bounds_utm()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.local_metric_crs"><code class="docutils literal notranslate"><span class="pre">local_metric_crs()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.wrap_lon_near"><code class="docutils literal notranslate"><span class="pre">wrap_lon_near()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.align_lon"><code class="docutils literal notranslate"><span class="pre">align_lon()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.align_geometry"><code class="docutils literal notranslate"><span class="pre">align_geometry()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.bounds_lon_center"><code class="docutils literal notranslate"><span class="pre">bounds_lon_center()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.check_lon_convention"><code class="docutils literal notranslate"><span class="pre">check_lon_convention()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.lon_min_of"><code class="docutils literal notranslate"><span class="pre">lon_min_of()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.wrap_to"><code class="docutils literal notranslate"><span class="pre">wrap_to()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.wrap_meshdata"><code class="docutils literal notranslate"><span class="pre">wrap_meshdata()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.wrap_geometry"><code class="docutils literal notranslate"><span class="pre">wrap_geometry()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.to_convention"><code class="docutils literal notranslate"><span class="pre">to_convention()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.bounds_to_convention"><code class="docutils literal notranslate"><span class="pre">bounds_to_convention()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.lon_gap"><code class="docutils literal notranslate"><span class="pre">lon_gap()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.pick_lon_convention"><code class="docutils literal notranslate"><span class="pre">pick_lon_convention()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.points_bounds"><code class="docutils literal notranslate"><span class="pre">points_bounds()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.geographic_bounds"><code class="docutils literal notranslate"><span class="pre">geographic_bounds()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.lonlat_of"><code class="docutils literal notranslate"><span class="pre">lonlat_of()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.geometry_bounds_list"><code class="docutils literal notranslate"><span class="pre">geometry_bounds_list()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="metric_crs.html#ocsmesh.geodesy.roll_to_domain"><code class="docutils literal notranslate"><span class="pre">roll_to_domain()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.mesh.html">Mesh representation</a><ul>
@@ -445,6 +501,9 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster.generic_filter"><code class="docutils literal notranslate"><span class="pre">Raster.generic_filter()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster.mask"><code class="docutils literal notranslate"><span class="pre">Raster.mask()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster.read_masks"><code class="docutils literal notranslate"><span class="pre">Raster.read_masks()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster.wraps_globe"><code class="docutils literal notranslate"><span class="pre">Raster.wraps_globe()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster.roll_lon"><code class="docutils literal notranslate"><span class="pre">Raster.roll_lon()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster.clip_to_domain"><code class="docutils literal notranslate"><span class="pre">Raster.clip_to_domain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster.warp"><code class="docutils literal notranslate"><span class="pre">Raster.warp()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster.resample"><code class="docutils literal notranslate"><span class="pre">Raster.resample()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.raster.Raster.pixel_size_m"><code class="docutils literal notranslate"><span class="pre">Raster.pixel_size_m()</span></code></a></li>
@@ -521,6 +580,7 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.interpolate_euclidean_mesh_to_euclidean_mesh"><code class="docutils literal notranslate"><span class="pre">interpolate_euclidean_mesh_to_euclidean_mesh()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.tricontourf"><code class="docutils literal notranslate"><span class="pre">tricontourf()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.triplot"><code class="docutils literal notranslate"><span class="pre">triplot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.in_lon_convention"><code class="docutils literal notranslate"><span class="pre">in_lon_convention()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.reproject"><code class="docutils literal notranslate"><span class="pre">reproject()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.msh_t_to_grd"><code class="docutils literal notranslate"><span class="pre">msh_t_to_grd()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.meshdata_to_grd"><code class="docutils literal notranslate"><span class="pre">meshdata_to_grd()</span></code></a></li>
@@ -532,6 +592,8 @@ DOI : https://doi.org/10.25923/csba-m072
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.sms2dm_to_meshdata"><code class="docutils literal notranslate"><span class="pre">sms2dm_to_meshdata()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.msh_t_to_utm"><code class="docutils literal notranslate"><span class="pre">msh_t_to_utm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.project_to_utm"><code class="docutils literal notranslate"><span class="pre">project_to_utm()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.mesh_metric_crs"><code class="docutils literal notranslate"><span class="pre">mesh_metric_crs()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.project_to_metric"><code class="docutils literal notranslate"><span class="pre">project_to_metric()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.estimate_bounds_utm"><code class="docutils literal notranslate"><span class="pre">estimate_bounds_utm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.estimate_mesh_utm"><code class="docutils literal notranslate"><span class="pre">estimate_mesh_utm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="ocsmesh.utilities.html#ocsmesh.utils.channel_min_area"><code class="docutils literal notranslate"><span class="pre">channel_min_area()</span></code></a></li>

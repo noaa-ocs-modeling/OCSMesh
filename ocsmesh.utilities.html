@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Utility classes and functions &mdash; ocsmesh 3.1.0 documentation</title>
+  <title>Utility classes and functions &mdash; ocsmesh 3.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
 
@@ -49,6 +49,7 @@
 <li class="toctree-l1"><a class="reference internal" href="parallel.html">Parallel and MPI execution</a></li>
 <li class="toctree-l1"><a class="reference internal" href="resampling.html">DEM resampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="splitting.html">Splitting channel and contour detection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metric_crs.html">Metric CRS</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.mesh.html">Mesh representation</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Utility classes and functions</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.raster.Raster"><code class="docutils literal notranslate"><span class="pre">Raster</span></code></a><ul>
@@ -74,6 +75,9 @@
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.raster.Raster.generic_filter"><code class="docutils literal notranslate"><span class="pre">Raster.generic_filter()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.raster.Raster.mask"><code class="docutils literal notranslate"><span class="pre">Raster.mask()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.raster.Raster.read_masks"><code class="docutils literal notranslate"><span class="pre">Raster.read_masks()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.raster.Raster.wraps_globe"><code class="docutils literal notranslate"><span class="pre">Raster.wraps_globe()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.raster.Raster.roll_lon"><code class="docutils literal notranslate"><span class="pre">Raster.roll_lon()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ocsmesh.raster.Raster.clip_to_domain"><code class="docutils literal notranslate"><span class="pre">Raster.clip_to_domain()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.raster.Raster.warp"><code class="docutils literal notranslate"><span class="pre">Raster.warp()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.raster.Raster.resample"><code class="docutils literal notranslate"><span class="pre">Raster.resample()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ocsmesh.raster.Raster.pixel_size_m"><code class="docutils literal notranslate"><span class="pre">Raster.pixel_size_m()</span></code></a></li>
@@ -150,6 +154,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.interpolate_euclidean_mesh_to_euclidean_mesh"><code class="docutils literal notranslate"><span class="pre">interpolate_euclidean_mesh_to_euclidean_mesh()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.tricontourf"><code class="docutils literal notranslate"><span class="pre">tricontourf()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.triplot"><code class="docutils literal notranslate"><span class="pre">triplot()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.in_lon_convention"><code class="docutils literal notranslate"><span class="pre">in_lon_convention()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.reproject"><code class="docutils literal notranslate"><span class="pre">reproject()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.msh_t_to_grd"><code class="docutils literal notranslate"><span class="pre">msh_t_to_grd()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.meshdata_to_grd"><code class="docutils literal notranslate"><span class="pre">meshdata_to_grd()</span></code></a></li>
@@ -161,6 +166,8 @@
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.sms2dm_to_meshdata"><code class="docutils literal notranslate"><span class="pre">sms2dm_to_meshdata()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.msh_t_to_utm"><code class="docutils literal notranslate"><span class="pre">msh_t_to_utm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.project_to_utm"><code class="docutils literal notranslate"><span class="pre">project_to_utm()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.mesh_metric_crs"><code class="docutils literal notranslate"><span class="pre">mesh_metric_crs()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.project_to_metric"><code class="docutils literal notranslate"><span class="pre">project_to_metric()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.estimate_bounds_utm"><code class="docutils literal notranslate"><span class="pre">estimate_bounds_utm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.estimate_mesh_utm"><code class="docutils literal notranslate"><span class="pre">estimate_mesh_utm()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#ocsmesh.utils.channel_min_area"><code class="docutils literal notranslate"><span class="pre">channel_min_area()</span></code></a></li>
@@ -477,83 +484,89 @@ Note that no transformation takes place.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.clip" title="ocsmesh.raster.Raster.clip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clip</span></code></a>(geom)</p></td>
 <td><p>Clip raster data in-place, outside the specified shape.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.close" title="ocsmesh.raster.Raster.close"><code class="xref py py-obj docutils literal notranslate"><span class="pre">close</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.clip_to_domain" title="ocsmesh.raster.Raster.clip_to_domain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clip_to_domain</span></code></a>(shape[, crs])</p></td>
+<td><p>Clip the raster in-place to a domain <code class="docutils literal notranslate"><span class="pre">shape</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.close" title="ocsmesh.raster.Raster.close"><code class="xref py py-obj docutils literal notranslate"><span class="pre">close</span></code></a>()</p></td>
 <td><p>Delete source object</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.contourf" title="ocsmesh.raster.Raster.contourf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">contourf</span></code></a>([band, window, axes, vmin, vmax, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.contourf" title="ocsmesh.raster.Raster.contourf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">contourf</span></code></a>([band, window, axes, vmin, vmax, ...])</p></td>
 <td><p>Plot filled contour for raster data.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.dtype" title="ocsmesh.raster.Raster.dtype"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dtype</span></code></a>(i)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.dtype" title="ocsmesh.raster.Raster.dtype"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dtype</span></code></a>(i)</p></td>
 <td><p>Raster data type</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.fill_nodata" title="ocsmesh.raster.Raster.fill_nodata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_nodata</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.fill_nodata" title="ocsmesh.raster.Raster.fill_nodata"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_nodata</span></code></a>()</p></td>
 <td><p>Fill missing values in the raster in-place</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.gaussian_filter" title="ocsmesh.raster.Raster.gaussian_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaussian_filter</span></code></a>(**kwargs)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.gaussian_filter" title="ocsmesh.raster.Raster.gaussian_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaussian_filter</span></code></a>(**kwargs)</p></td>
 <td><p>Apply Gaussian filter to the raster data in-place</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.generic_filter" title="ocsmesh.raster.Raster.generic_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generic_filter</span></code></a>(function, **kwargs)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.generic_filter" title="ocsmesh.raster.Raster.generic_filter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generic_filter</span></code></a>(function, **kwargs)</p></td>
 <td><p>Apply Gaussian filter to the raster data in-place</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_bbox" title="ocsmesh.raster.Raster.get_bbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_bbox</span></code></a>([crs, output_type])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_bbox" title="ocsmesh.raster.Raster.get_bbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_bbox</span></code></a>([crs, output_type])</p></td>
 <td><p>Calculate the bounding box of the raster.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_channels" title="ocsmesh.raster.Raster.get_channels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_channels</span></code></a>([level, width, tolerance, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_channels" title="ocsmesh.raster.Raster.get_channels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_channels</span></code></a>([level, width, tolerance, ...])</p></td>
 <td><p>Calculate narrow width polygons based on specified input</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_contour" title="ocsmesh.raster.Raster.get_contour"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_contour</span></code></a>(level[, window])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_contour" title="ocsmesh.raster.Raster.get_contour"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_contour</span></code></a>(level[, window])</p></td>
 <td><p>Calculate contour lines for specified data level.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_multipolygon" title="ocsmesh.raster.Raster.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>([zmin, zmax, window, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_multipolygon" title="ocsmesh.raster.Raster.get_multipolygon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_multipolygon</span></code></a>([zmin, zmax, window, ...])</p></td>
 <td><p>Calculate and return a multipolygon based on the raster data</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_values" title="ocsmesh.raster.Raster.get_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_values</span></code></a>([window, band])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_values" title="ocsmesh.raster.Raster.get_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_values</span></code></a>([window, band])</p></td>
 <td><p>Return the data stored at each point in the raster grid</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_window_bounds" title="ocsmesh.raster.Raster.get_window_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_bounds</span></code></a>(window)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_window_bounds" title="ocsmesh.raster.Raster.get_window_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_bounds</span></code></a>(window)</p></td>
 <td><p>Returns west, south, east, north bounds of the window</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_window_data" title="ocsmesh.raster.Raster.get_window_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_data</span></code></a>(window[, masked, band])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_window_data" title="ocsmesh.raster.Raster.get_window_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_data</span></code></a>(window[, masked, band])</p></td>
 <td><p>Return the positions and values of raster data for the window</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_window_transform" title="ocsmesh.raster.Raster.get_window_transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_transform</span></code></a>(window)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_window_transform" title="ocsmesh.raster.Raster.get_window_transform"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_window_transform</span></code></a>(window)</p></td>
 <td><p>Returns raster's affine transform calculated for the window</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_x" title="ocsmesh.raster.Raster.get_x"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_x</span></code></a>([window])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_x" title="ocsmesh.raster.Raster.get_x"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_x</span></code></a>([window])</p></td>
 <td><p>Get X positions of the raster grid.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_xy" title="ocsmesh.raster.Raster.get_xy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xy</span></code></a>([window])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_xy" title="ocsmesh.raster.Raster.get_xy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xy</span></code></a>([window])</p></td>
 <td><p>Get raster positions tuple array</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_xyz" title="ocsmesh.raster.Raster.get_xyz"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xyz</span></code></a>([window, band])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_xyz" title="ocsmesh.raster.Raster.get_xyz"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_xyz</span></code></a>([window, band])</p></td>
 <td><p>Return the data stored at each point in the raster grid</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_y" title="ocsmesh.raster.Raster.get_y"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_y</span></code></a>([window])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.get_y" title="ocsmesh.raster.Raster.get_y"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_y</span></code></a>([window])</p></td>
 <td><p>Get Y positions of the raster grid.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.iter_windows" title="ocsmesh.raster.Raster.iter_windows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iter_windows</span></code></a>([chunk_size, overlap])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.iter_windows" title="ocsmesh.raster.Raster.iter_windows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iter_windows</span></code></a>([chunk_size, overlap])</p></td>
 <td><p>Calculates sequence of windows for the raster</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.mask" title="ocsmesh.raster.Raster.mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mask</span></code></a>(shapes[, i])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.mask" title="ocsmesh.raster.Raster.mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mask</span></code></a>(shapes[, i])</p></td>
 <td><p>Mask data based on input shapes in-place</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.modifying_raster" title="ocsmesh.raster.Raster.modifying_raster"><code class="xref py py-obj docutils literal notranslate"><span class="pre">modifying_raster</span></code></a>([use_src_meta])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.modifying_raster" title="ocsmesh.raster.Raster.modifying_raster"><code class="xref py py-obj docutils literal notranslate"><span class="pre">modifying_raster</span></code></a>([use_src_meta])</p></td>
 <td><p>Context manager for modifying and storing raster data</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.nodataval" title="ocsmesh.raster.Raster.nodataval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nodataval</span></code></a>(i)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.nodataval" title="ocsmesh.raster.Raster.nodataval"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nodataval</span></code></a>(i)</p></td>
 <td><p>Value used for filling no-data points</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.pixel_size_m" title="ocsmesh.raster.Raster.pixel_size_m"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pixel_size_m</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.pixel_size_m" title="ocsmesh.raster.Raster.pixel_size_m"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pixel_size_m</span></code></a>()</p></td>
 <td><p>Approximate pixel size <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code> in metres.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.read" title="ocsmesh.raster.Raster.read"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read</span></code></a>(i[, masked])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.read" title="ocsmesh.raster.Raster.read"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read</span></code></a>(i[, masked])</p></td>
 <td><p>Read the data from raster opened file</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.read_masks" title="ocsmesh.raster.Raster.read_masks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_masks</span></code></a>([i])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.read_masks" title="ocsmesh.raster.Raster.read_masks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_masks</span></code></a>([i])</p></td>
 <td><p>Read existing masks on the raster data</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.resample" title="ocsmesh.raster.Raster.resample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resample</span></code></a>(scaling_factor[, resampling_method])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.resample" title="ocsmesh.raster.Raster.resample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resample</span></code></a>(scaling_factor[, resampling_method])</p></td>
 <td><p>Resample raster data in-place based on a scaling factor</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.roll_lon" title="ocsmesh.raster.Raster.roll_lon"><code class="xref py py-obj docutils literal notranslate"><span class="pre">roll_lon</span></code></a>(lon_min)</p></td>
+<td><p>Show a global raster (see <code class="docutils literal notranslate"><span class="pre">wraps_globe</span></code>) with longitudes from <code class="docutils literal notranslate"><span class="pre">lon_min</span></code> to <code class="docutils literal notranslate"><span class="pre">lon_min</span> <span class="pre">+</span> <span class="pre">360</span></code>, in-place.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.sample" title="ocsmesh.raster.Raster.sample"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sample</span></code></a>(xy, i)</p></td>
 <td><p>Get value of the data in specified positions</p></td>
@@ -566,6 +579,9 @@ Note that no transformation takes place.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.warp" title="ocsmesh.raster.Raster.warp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">warp</span></code></a>(dst_crs[, nprocs])</p></td>
 <td><p>Reproject the raster data to specified <cite>dst_crs</cite> in-place</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ocsmesh.raster.Raster.wraps_globe" title="ocsmesh.raster.Raster.wraps_globe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wraps_globe</span></code></a>()</p></td>
+<td><p>Whether the raster is geographic and covers all 360° of longitude (a global DEM, cut at one meridian, often ±180).</p></td>
 </tr>
 </tbody>
 </table>
@@ -1064,6 +1080,65 @@ geo interface protocol (passed to <cite>rasterio.mask.mask</cite>).</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.raster.Raster.wraps_globe">
+<span class="sig-name descname"><span class="pre">wraps_globe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#ocsmesh.raster.Raster.wraps_globe" title="Permalink to this definition"></a></dt>
+<dd><p>Whether the raster is geographic and covers all 360° of
+longitude (a global DEM, cut at one meridian, often ±180).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.raster.Raster.roll_lon">
+<span class="sig-name descname"><span class="pre">roll_lon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lon_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#ocsmesh.raster.Raster.roll_lon" title="Permalink to this definition"></a></dt>
+<dd><p>Show a global raster (see <code class="docutils literal notranslate"><span class="pre">wraps_globe</span></code>) with longitudes
+from <code class="docutils literal notranslate"><span class="pre">lon_min</span></code> to <code class="docutils literal notranslate"><span class="pre">lon_min</span> <span class="pre">+</span> <span class="pre">360</span></code>, in-place.</p>
+<p>The two parts on either side of <code class="docutils literal notranslate"><span class="pre">lon_min</span></code> swap places. The
+raster is read through a GDAL VRT (no data copied); a raster
+already modified is copied to a new file instead.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>lon_min</strong><span class="classifier">float</span></dt><dd><p>Western edge of the longitudes wanted, e.g. 0 for ‘0-360’
+or -180 for ‘-180..180’. The edge moves to the nearest
+pixel boundary.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>bool</dt><dd><p>False when the raster is not global or already starts at
+<code class="docutils literal notranslate"><span class="pre">lon_min</span></code>.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ocsmesh.raster.Raster.clip_to_domain">
+<span class="sig-name descname"><span class="pre">clip_to_domain</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#ocsmesh.raster.Raster.clip_to_domain" title="Permalink to this definition"></a></dt>
+<dd><p>Clip the raster in-place to a domain <code class="docutils literal notranslate"><span class="pre">shape</span></code>.</p>
+<p>A global raster (see <code class="docutils literal notranslate"><span class="pre">wraps_globe</span></code>) is first shown with the
+domain’s longitudes (<code class="docutils literal notranslate"><span class="pre">roll_lon</span></code>), so a domain across the
+meridian where it is cut gets both of its sides.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>shape</strong><span class="classifier">Polygon or MultiPolygon</span></dt><dd><p>Domain to clip to.</p>
+</dd>
+<dt><strong>crs</strong><span class="classifier">str or CRS or None, default=None</span></dt><dd><p>CRS of <code class="docutils literal notranslate"><span class="pre">shape</span></code>; None for the raster’s own.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt>bool</dt><dd><p>False when the raster does not meet <code class="docutils literal notranslate"><span class="pre">shape</span></code>.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="ocsmesh.raster.Raster.warp">
 <span class="sig-name descname"><span class="pre">warp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dst_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nprocs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#ocsmesh.raster.Raster.warp" title="Permalink to this definition"></a></dt>
 <dd><p>Reproject the raster data to specified <cite>dst_crs</cite> in-place</p>
@@ -1214,7 +1289,7 @@ raster data.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ocsmesh.raster.Raster.get_channels">
-<span class="sig-name descname"><span class="pre">get_channels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drop_small</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span></span></span><a class="headerlink" href="#ocsmesh.raster.Raster.get_channels" title="Permalink to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_channels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drop_small</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Polygon</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">MultiPolygon</span></span></span><a class="headerlink" href="#ocsmesh.raster.Raster.get_channels" title="Permalink to this definition"></a></dt>
 <dd><p>Calculate narrow width polygons based on specified input</p>
 <p>By using <cite>buffer</cite> functionality this method finds narrow
 regions of the domain. The <cite>level</cite> specifies at which data
@@ -1234,6 +1309,9 @@ region calculation.</p>
 </dd>
 <dt><strong>drop_small</strong><span class="classifier">bool, default=True</span></dt><dd><p>Drop narrow regions no larger than
 <code class="docutils literal notranslate"><span class="pre">utils.channel_min_area(width)</span></code>.</p>
+</dd>
+<dt><strong>metric_crs</strong><span class="classifier">CRS or None, default=None</span></dt><dd><p>CRS in which <code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> are measured;
+None (or ‘auto’/’utm’) for the UTM zone of the raster.</p>
 </dd>
 </dl>
 </dd>
@@ -1680,9 +1758,22 @@ which are also missed by path.contains_point()</p>
 <dd></dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="ocsmesh.utils.in_lon_convention">
+<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">in_lon_convention</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coords</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lon_convention</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.in_lon_convention" title="Permalink to this definition"></a></dt>
+<dd><p>Geographic <code class="docutils literal notranslate"><span class="pre">coords</span></code> (N x 2) with their longitudes in
+<code class="docutils literal notranslate"><span class="pre">lon_convention</span></code> (see <code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>): ‘auto’ picks it from
+the points (0-360 for points across 180), None leaves them as
+they are. Longitudes already in range are not changed.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.reproject">
-<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">reproject</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MeshData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.reproject" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">reproject</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MeshData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst_crs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">CRS</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lon_convention</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.reproject" title="Permalink to this definition"></a></dt>
+<dd><p>Transform <code class="docutils literal notranslate"><span class="pre">mesh</span></code> to <code class="docutils literal notranslate"><span class="pre">dst_crs</span></code> in place.</p>
+<p><code class="docutils literal notranslate"><span class="pre">lon_convention</span></code> (‘auto’, ‘0-360’ or ‘-180..180’): for a
+geographic <code class="docutils literal notranslate"><span class="pre">dst_crs</span></code>, the longitudes of the result (PROJ gives
+-180..180, which splits a mesh across 180). None keeps PROJ’s.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.msh_t_to_grd">
@@ -1691,8 +1782,10 @@ which are also missed by path.contains_point()</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.meshdata_to_grd">
-<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">meshdata_to_grd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MeshData</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span></span></span><a class="headerlink" href="#ocsmesh.utils.meshdata_to_grd" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">meshdata_to_grd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MeshData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lon_convention</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span></span></span><a class="headerlink" href="#ocsmesh.utils.meshdata_to_grd" title="Permalink to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msh</span></code> as a GRD dictionary, in EPSG:4326 with longitudes in
+<code class="docutils literal notranslate"><span class="pre">lon_convention</span></code> (see <code class="docutils literal notranslate"><span class="pre">in_lon_convention</span></code>).</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.grd_to_msh_t">
@@ -1711,8 +1804,10 @@ which are also missed by path.contains_point()</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.meshdata_to_2dm">
-<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">meshdata_to_2dm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MeshData</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.meshdata_to_2dm" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">meshdata_to_2dm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MeshData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lon_convention</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.meshdata_to_2dm" title="Permalink to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">msh</span></code> as a 2DM dictionary, in EPSG:4326 with longitudes in
+<code class="docutils literal notranslate"><span class="pre">lon_convention</span></code> (see <code class="docutils literal notranslate"><span class="pre">in_lon_convention</span></code>).</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.sms2dm_to_msh_t">
@@ -1735,9 +1830,27 @@ which are also missed by path.contains_point()</p>
 <dd></dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="ocsmesh.utils.mesh_metric_crs">
+<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">mesh_metric_crs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MeshData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.mesh_metric_crs" title="Permalink to this definition"></a></dt>
+<dd><p>The metric CRS for the whole of <code class="docutils literal notranslate"><span class="pre">msh</span></code> (see
+<code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>), or None when <code class="docutils literal notranslate"><span class="pre">msh</span></code> has no CRS or is in a
+metric CRS already and <code class="docutils literal notranslate"><span class="pre">metric_crs</span></code> is not an explicit CRS.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ocsmesh.utils.project_to_metric">
+<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">project_to_metric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">MeshData</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metric_crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.project_to_metric" title="Permalink to this definition"></a></dt>
+<dd><p>Reproject <code class="docutils literal notranslate"><span class="pre">msh</span></code> in place to its metric CRS (see
+<code class="docutils literal notranslate"><span class="pre">mesh_metric_crs</span></code>); <code class="docutils literal notranslate"><span class="pre">metric_crs='utm'</span></code> is <code class="docutils literal notranslate"><span class="pre">project_to_utm</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.estimate_bounds_utm">
 <span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">estimate_bounds_utm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bounds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.estimate_bounds_utm" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>UTM CRS at the centre of <code class="docutils literal notranslate"><span class="pre">bounds</span></code>, None for a metric <code class="docutils literal notranslate"><span class="pre">crs</span></code>.</p>
+<p>See <code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy.estimate_bounds_utm</span></code>: longitudes may be in
+0-360, and bounds that cannot be geographic raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.estimate_mesh_utm">
@@ -1767,8 +1880,15 @@ are only complete once joined with those of the other windows).</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.merge_meshdata">
-<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">merge_meshdata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">mesh_list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drop_by_bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">can_overlap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_cross_edges</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.merge_meshdata" title="Permalink to this definition"></a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">ocsmesh.utils.</span></span><span class="sig-name descname"><span class="pre">merge_meshdata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">mesh_list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_crs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'EPSG:4326'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">drop_by_bbox</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">can_overlap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_cross_edges</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lon_convention</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ocsmesh.utils.merge_meshdata" title="Permalink to this definition"></a></dt>
+<dd><p>Merge meshes into one, the last having the highest priority:
+lower-priority nodes it covers are dropped.</p>
+<p><code class="docutils literal notranslate"><span class="pre">lon_convention</span></code> (‘auto’, ‘0-360’, ‘-180..180’ or None): for a
+geographic <code class="docutils literal notranslate"><span class="pre">out_crs</span></code>, the longitudes all meshes are put in before
+they are compared and merged. ‘auto’ decides from all the meshes
+together (0-360 when they cross 180, see <code class="docutils literal notranslate"><span class="pre">ocsmesh.geodesy</span></code>); None
+keeps each mesh’s own (and PROJ’s -180..180 for reprojected ones).</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ocsmesh.utils.run_starmap">

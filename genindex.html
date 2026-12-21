@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Index &mdash; ocsmesh 3.1.0 documentation</title>
+  <title>Index &mdash; ocsmesh 3.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
 
@@ -45,6 +45,7 @@
 <li class="toctree-l1"><a class="reference internal" href="parallel.html">Parallel and MPI execution</a></li>
 <li class="toctree-l1"><a class="reference internal" href="resampling.html">DEM resampling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="splitting.html">Splitting channel and contour detection</a></li>
+<li class="toctree-l1"><a class="reference internal" href="metric_crs.html">Metric CRS</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.mesh.html">Mesh representation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.utilities.html">Utility classes and functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ocsmesh.command_line.html">Command line interface</a></li>
@@ -86,6 +87,7 @@
  | <a href="#G"><strong>G</strong></a>
  | <a href="#H"><strong>H</strong></a>
  | <a href="#I"><strong>I</strong></a>
+ | <a href="#L"><strong>L</strong></a>
  | <a href="#M"><strong>M</strong></a>
  | <a href="#N"><strong>N</strong></a>
  | <a href="#O"><strong>O</strong></a>
@@ -94,6 +96,7 @@
  | <a href="#R"><strong>R</strong></a>
  | <a href="#S"><strong>S</strong></a>
  | <a href="#T"><strong>T</strong></a>
+ | <a href="#U"><strong>U</strong></a>
  | <a href="#V"><strong>V</strong></a>
  | <a href="#W"><strong>W</strong></a>
  | <a href="#X"><strong>X</strong></a>
@@ -129,10 +132,10 @@
 </li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.add_region_constraint">add_region_constraint() (ocsmesh.hfun.HfunCollector method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.add_subtidal_flow_limiter">add_subtidal_flow_limiter() (ocsmesh.hfun.HfunCollector method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.add_topo_bound_constraint">add_topo_bound_constraint() (ocsmesh.hfun.HfunCollector method)</a>
 </li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.add_topo_func_constraint">add_topo_func_constraint() (ocsmesh.hfun.HfunCollector method)</a>
@@ -143,6 +146,10 @@
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.adjust">(ocsmesh.raster.Raster method)</a>
 </li>
       </ul></li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.align_geometry">align_geometry() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.align_lon">align_lon() (in module ocsmesh.geodesy)</a>
+</li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunMesh.apply_added_constraints">apply_added_constraints() (ocsmesh.hfun.HfunMesh method)</a>
 
       <ul>
@@ -181,6 +188,12 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.mesh.html#ocsmesh.mesh.EuclideanMesh2D.boundaries">boundaries (ocsmesh.mesh.EuclideanMesh2D property)</a>
 </li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.bounds_center">bounds_center() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.bounds_lon_center">bounds_lon_center() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.bounds_to_convention">bounds_to_convention() (in module ocsmesh.geodesy)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -196,6 +209,10 @@
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.can_velocity_be_approximated_by_linear_wave_theory">can_velocity_be_approximated_by_linear_wave_theory() (in module ocsmesh.utils)</a>
 </li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.channel_min_area">channel_min_area() (in module ocsmesh.utils)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.check_lon_convention">check_lon_convention() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.check_metric_crs">check_metric_crs() (in module ocsmesh.geodesy)</a>
 </li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.check_resample_factor">check_resample_factor() (in module ocsmesh.utils)</a>
 </li>
@@ -233,6 +250,12 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.clip_mesh_by_vertex">clip_mesh_by_vertex() (in module ocsmesh.utils)</a>
 </li>
+      <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.clip_to_domain">clip_to_domain() (ocsmesh.hfun.HfunRaster method)</a>
+
+      <ul>
+        <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.clip_to_domain">(ocsmesh.raster.Raster method)</a>
+</li>
+      </ul></li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.close">close() (ocsmesh.hfun.HfunRaster method)</a>
 
       <ul>
@@ -327,8 +350,14 @@
 </li>
       <li><a href="ocsmesh.mesh.html#ocsmesh.mesh.EuclideanMesh2D.elements">elements (ocsmesh.mesh.EuclideanMesh2D property)</a>
 </li>
-      <li><a href="ocsmesh.utilities.html#ocsmesh.utils.estimate_bounds_utm">estimate_bounds_utm() (in module ocsmesh.utils)</a>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.ellps_of">ellps_of() (in module ocsmesh.geodesy)</a>
 </li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.estimate_bounds_utm">estimate_bounds_utm() (in module ocsmesh.geodesy)</a>
+
+      <ul>
+        <li><a href="ocsmesh.utilities.html#ocsmesh.utils.estimate_bounds_utm">(in module ocsmesh.utils)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.estimate_mesh_utm">estimate_mesh_utm() (in module ocsmesh.utils)</a>
@@ -338,6 +367,8 @@
       <li><a href="ocsmesh.mesh.html#ocsmesh.mesh.EuclideanMesh2D">EuclideanMesh2D (class in ocsmesh.mesh)</a>
 </li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.execution_mode">execution_mode (ocsmesh.hfun.HfunCollector property)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.explicit">explicit() (in module ocsmesh.geodesy)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -373,12 +404,30 @@
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.generic_filter">(ocsmesh.raster.Raster method)</a>
 </li>
       </ul></li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.geographic_bounds">geographic_bounds() (in module ocsmesh.geodesy)</a>
+</li>
       <li><a href="ocsmesh.geometry.html#ocsmesh.geom.Geom">Geom (class in ocsmesh.geom)</a>
 </li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.geom_to_multipolygon">geom_to_multipolygon() (in module ocsmesh.utils)</a>
 </li>
       <li><a href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector">GeomCollector (class in ocsmesh.geom)</a>
 </li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.geometry_bounds_list">geometry_bounds_list() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="ocsmesh.geometry.html#ocsmesh.geom.Geom.geoseries">geoseries() (ocsmesh.geom.Geom method)</a>
+
+      <ul>
+        <li><a href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector.geoseries">(ocsmesh.geom.GeomCollector method)</a>
+</li>
+        <li><a href="ocsmesh.geometry.html#ocsmesh.geom.MeshGeom.geoseries">(ocsmesh.geom.MeshGeom method)</a>
+</li>
+        <li><a href="ocsmesh.geometry.html#ocsmesh.geom.MultiPolygonGeom.geoseries">(ocsmesh.geom.MultiPolygonGeom method)</a>
+</li>
+        <li><a href="ocsmesh.geometry.html#ocsmesh.geom.PolygonGeom.geoseries">(ocsmesh.geom.PolygonGeom method)</a>
+</li>
+        <li><a href="ocsmesh.geometry.html#ocsmesh.geom.RasterGeom.geoseries">(ocsmesh.geom.RasterGeom method)</a>
+</li>
+      </ul></li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunMesh.get_bbox">get_bbox() (ocsmesh.hfun.HfunMesh method)</a>
 
       <ul>
@@ -419,6 +468,8 @@
 </li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.get_mesh_polygons">get_mesh_polygons() (in module ocsmesh.utils)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.geometry.html#ocsmesh.geom.Geom.get_multipolygon">get_multipolygon() (ocsmesh.geom.Geom method)</a>
 
       <ul>
@@ -439,8 +490,6 @@
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.get_multipolygon">(ocsmesh.raster.Raster method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.get_multipolygon_from_pathplot">get_multipolygon_from_pathplot() (in module ocsmesh.utils)</a>
 </li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.get_pinched_nodes">get_pinched_nodes() (in module ocsmesh.utils)</a>
@@ -549,6 +598,8 @@
 <h2 id="I">I</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="ocsmesh.utilities.html#ocsmesh.utils.in_lon_convention">in_lon_convention() (in module ocsmesh.utils)</a>
+</li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.index_ring_collection">index_ring_collection() (in module ocsmesh.utils)</a>
 </li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.inner_ring_collection">inner_ring_collection() (in module ocsmesh.utils)</a>
@@ -584,6 +635,32 @@
   </ul></td>
 </tr></table>
 
+<h2 id="L">L</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.local_metric_crs">local_metric_crs() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.lon_arc">lon_arc() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.lon_center">lon_center() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="ocsmesh.geometry.html#ocsmesh.geom.GeomCollector.lon_convention">lon_convention (ocsmesh.geom.GeomCollector property)</a>
+
+      <ul>
+        <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.lon_convention">(ocsmesh.hfun.HfunCollector property)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.lon_gap">lon_gap() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.lon_min_of">lon_min_of() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.lonlat_of">lonlat_of() (in module ocsmesh.geodesy)</a>
+</li>
+  </ul></td>
+</tr></table>
+
 <h2 id="M">M</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -613,6 +690,8 @@
         <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunMesh.mesh">(ocsmesh.hfun.HfunMesh property)</a>
 </li>
       </ul></li>
+      <li><a href="ocsmesh.utilities.html#ocsmesh.utils.mesh_metric_crs">mesh_metric_crs() (in module ocsmesh.utils)</a>
+</li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.mesh_to_tri">mesh_to_tri() (in module ocsmesh.utils)</a>
 </li>
       <li><a href="ocsmesh.mesh.html#ocsmesh.mesh.EuclideanMesh2D.meshdata">meshdata (ocsmesh.mesh.EuclideanMesh2D property)</a>
@@ -635,18 +714,28 @@
 </li>
       <li><a href="ocsmesh.geometry.html#ocsmesh.geom.MeshGeom">MeshGeom (class in ocsmesh.geom)</a>
 </li>
+      <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunCollector.metric_crs">metric_crs (ocsmesh.hfun.HfunCollector property)</a>
+
+      <ul>
+        <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunMesh.metric_crs">(ocsmesh.hfun.HfunMesh property)</a>
+</li>
+        <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.metric_crs">(ocsmesh.hfun.HfunRaster property)</a>
+</li>
+      </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.modifying_raster">modifying_raster() (ocsmesh.hfun.HfunRaster method)</a>
 
       <ul>
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.modifying_raster">(ocsmesh.raster.Raster method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     module
 
       <ul>
+        <li><a href="metric_crs.html#module-ocsmesh.geodesy">ocsmesh.geodesy</a>
+</li>
         <li><a href="ocsmesh.geometry.html#module-ocsmesh.geom">ocsmesh.geom</a>
 </li>
         <li><a href="ocsmesh.size_function.html#module-ocsmesh.hfun">ocsmesh.hfun</a>
@@ -713,6 +802,13 @@
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li>
+    ocsmesh.geodesy
+
+      <ul>
+        <li><a href="metric_crs.html#module-ocsmesh.geodesy">module</a>
+</li>
+      </ul></li>
+      <li>
     ocsmesh.geom
 
       <ul>
@@ -766,6 +862,10 @@
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.path">(ocsmesh.raster.Raster property)</a>
 </li>
       </ul></li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.pick_lon_convention">pick_lon_convention() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.pick_metric_crs">pick_metric_crs() (in module ocsmesh.geodesy)</a>
+</li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.pixel_size_m">pixel_size_m() (ocsmesh.hfun.HfunRaster method)</a>
 
       <ul>
@@ -774,9 +874,13 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.points_bounds">points_bounds() (in module ocsmesh.geodesy)</a>
+</li>
       <li><a href="ocsmesh.geometry.html#ocsmesh.geom.PolygonGeom.polygon">polygon (ocsmesh.geom.PolygonGeom property)</a>
 </li>
       <li><a href="ocsmesh.geometry.html#ocsmesh.geom.PolygonGeom">PolygonGeom (class in ocsmesh.geom)</a>
+</li>
+      <li><a href="ocsmesh.utilities.html#ocsmesh.utils.project_to_metric">project_to_metric() (in module ocsmesh.utils)</a>
 </li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.project_to_utm">project_to_utm() (in module ocsmesh.utils)</a>
 </li>
@@ -824,12 +928,12 @@
       </ul></li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.refine_on">refine_on() (ocsmesh.hfun.HfunRaster method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.remove_holes">remove_holes() (in module ocsmesh.utils)</a>
 </li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.remove_holes_by_relative_size">remove_holes_by_relative_size() (in module ocsmesh.utils)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.remove_mesh_by_edge">remove_mesh_by_edge() (in module ocsmesh.utils)</a>
 </li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.repartition_features">repartition_features() (in module ocsmesh.utils)</a>
@@ -850,6 +954,14 @@
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.resampling_method">(ocsmesh.raster.Raster property)</a>
 </li>
       </ul></li>
+      <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.roll_lon">roll_lon() (ocsmesh.hfun.HfunRaster method)</a>
+
+      <ul>
+        <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.roll_lon">(ocsmesh.raster.Raster method)</a>
+</li>
+      </ul></li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.roll_to_domain">roll_to_domain() (in module ocsmesh.geodesy)</a>
+</li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.run_starmap">run_starmap() (in module ocsmesh.utils)</a>
 </li>
   </ul></td>
@@ -864,12 +976,16 @@
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.sample">(ocsmesh.raster.Raster method)</a>
 </li>
       </ul></li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.sample_points">sample_points() (in module ocsmesh.geodesy)</a>
+</li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.save">save() (ocsmesh.hfun.HfunRaster method)</a>
 
       <ul>
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.save">(ocsmesh.raster.Raster method)</a>
 </li>
       </ul></li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.scale_error">scale_error() (in module ocsmesh.geodesy)</a>
+</li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.select_adjacent">select_adjacent() (in module ocsmesh.utils)</a>
 </li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.shape">shape (ocsmesh.hfun.HfunRaster property)</a>
@@ -916,6 +1032,8 @@
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.tmpfile">(ocsmesh.raster.Raster property)</a>
 </li>
       </ul></li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.to_convention">to_convention() (in module ocsmesh.geodesy)</a>
+</li>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.transform">transform (ocsmesh.hfun.HfunRaster property)</a>
 
       <ul>
@@ -935,6 +1053,14 @@
 </li>
       </ul></li>
       <li><a href="ocsmesh.utilities.html#ocsmesh.utils.triplot">triplot() (in module ocsmesh.utils)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="U">U</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.utm_crs_at">utm_crs_at() (in module ocsmesh.geodesy)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -970,12 +1096,28 @@
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.warp">(ocsmesh.raster.Raster method)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.width">width (ocsmesh.hfun.HfunRaster property)</a>
 
       <ul>
         <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.width">(ocsmesh.raster.Raster property)</a>
+</li>
+      </ul></li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.wrap_geometry">wrap_geometry() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.wrap_lon">wrap_lon() (in module ocsmesh.geodesy)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.wrap_lon_near">wrap_lon_near() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.wrap_meshdata">wrap_meshdata() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="metric_crs.html#ocsmesh.geodesy.wrap_to">wrap_to() (in module ocsmesh.geodesy)</a>
+</li>
+      <li><a href="ocsmesh.size_function.html#ocsmesh.hfun.HfunRaster.wraps_globe">wraps_globe() (ocsmesh.hfun.HfunRaster method)</a>
+
+      <ul>
+        <li><a href="ocsmesh.utilities.html#ocsmesh.raster.Raster.wraps_globe">(ocsmesh.raster.Raster method)</a>
 </li>
       </ul></li>
       <li><a href="ocsmesh.mesh.html#ocsmesh.mesh.EuclideanMesh2D.write">write() (ocsmesh.mesh.EuclideanMesh2D method)</a>
