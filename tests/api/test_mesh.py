@@ -11,7 +11,7 @@ import numpy as np
 from pyproj import CRS
 from shapely import geometry
 
-from ocsmesh import utils
+from ocsmesh import MeshData, utils
 from ocsmesh.mesh.mesh import Mesh, Raster
 
 
@@ -320,6 +320,28 @@ class BoundaryExtraction(unittest.TestCase):
         self.assertEqual(len(bdry.interior()), 0)
 
         self.assertEqual(bdry.open().iloc[0]['index_id'], [1, 2, 3])
+
+
+class GrdNodeValues(unittest.TestCase):
+
+    def test_multiple_values_per_node_survive_write_and_open(self):
+        values = [[1.0, 10.0], [2.0, 20.0], [3.0, 30.0]]
+        mesh = Mesh(MeshData(
+            coords=[[0, 0], [1, 0], [0, 1]],
+            tria=[[0, 1, 2]],
+            values=values,
+            crs='EPSG:4326'))
+
+        with tempfile.TemporaryDirectory() as tdir:
+            path = Path(tdir) / 'two_values.grd'
+            mesh.write(path, format='grd')
+            node_lines = path.read_text().splitlines()[2:5]
+            reopened = Mesh.open(path)
+
+        # GRD stores depth, so the sign is flipped in the file
+        in_file = [[float(v) for v in line.split()[3:]] for line in node_lines]
+        np.testing.assert_array_equal(in_file, np.negative(values))
+        np.testing.assert_array_equal(reopened.meshdata.values, values)
 
 
 class WriteOpenBoundaryOrder(unittest.TestCase):

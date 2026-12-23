@@ -170,6 +170,9 @@ follow [Semantic Versioning](https://semver.org/).
   silently dropping a refinement or a tile; it now raises.
 - `Mesh.interpolate(method='spline')` used raster nodata as values;
   with `chunk_size` set, interpolation raised `IndexError`.
+- Meshes with more than one value per node lost them in GRD files:
+  `Mesh.open` dropped values, and `Mesh.write` gave the nodes each
+  other's values.
 - Gmsh failed with "Unsupported geometry type" when the domain became a
   `GeometryCollection` after `make_valid`; only its polygons are meshed.
 - Lambdas are accepted again in `add_topo_func_constraint`; in parallel
