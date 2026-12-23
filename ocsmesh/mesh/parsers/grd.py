@@ -29,7 +29,7 @@ def buffer_to_dict(buf: TextIO):
         else:
             nodes[line[0]] = [
                 (float(line[1]), float(line[2])),
-                [float(line[i]) for i in range(3, len(line[3:]))]
+                [float(val) for val in line[3:]]
             ]
     elements = {}
     for _ in range(NE):

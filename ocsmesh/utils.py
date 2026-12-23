@@ -1264,11 +1264,11 @@ def meshdata_to_grd(msh: MeshData, lon_convention=None) -> Dict:
     coords = _coords_4326(msh, lon_convention)
     desc = "EPSG:4326"
 
-    vals = msh.values.flatten() if msh.values is not None else np.zeros(len(coords))
+    vals = msh.values if msh.values is not None else np.zeros((len(coords), 1))
     # Negate values? Original code did: -msh.value
     nodes = {
-        i + 1: [tuple(p.tolist()), -v] for i, (p, v) in
-            enumerate(zip(coords, vals))}
+        i + 1: [tuple(p.tolist()), -v[0] if len(v) == 1 else (-v).tolist()]
+        for i, (p, v) in enumerate(zip(coords, vals))}
 
     elems = {
         i + 1: v + 1 for i, v in enumerate(msh.tria)}
