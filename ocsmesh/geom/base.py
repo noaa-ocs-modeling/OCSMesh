@@ -16,14 +16,18 @@ from ocsmesh import utils, geodesy
 def geoseries_metric_crs(gs: gpd.GeoSeries, metric_crs='auto'):
     """Metric CRS of the shapes of ``gs`` (see ``ocsmesh.geodesy``):
     an explicit ``metric_crs``, else chosen from their vertices when
-    ``gs`` is geographic; None when ``gs`` has no CRS or is metric."""
+    ``gs`` is geographic or projected in units other than metres; None
+    when ``gs`` has no CRS or is metric (``geodesy.is_metric``)."""
 
     crs_explicit = geodesy.explicit(metric_crs)
     if crs_explicit is not None:
         return crs_explicit
-    if gs.crs is None or not gs.crs.is_geographic or gs.is_empty.all():
+    if gs.crs is None or gs.is_empty.all():
         return None
     xy = shapely.get_coordinates(gs.values)
+    if not gs.crs.is_geographic:
+        return geodesy.projected_metric_crs(
+            xy[:, 0], xy[:, 1], gs.crs, metric_crs)
     x0, y0, x1, y1 = gs.total_bounds
     if x1 - x0 > 180:
         x0, x1 = geodesy.lon_arc(xy[:, 0])

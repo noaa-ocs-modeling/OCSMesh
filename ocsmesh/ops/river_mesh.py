@@ -23,7 +23,7 @@ from shapely.geometry import Polygon, MultiPolygon
 from shapely.ops import triangulate
 from shapely import union_all, make_valid
 
-from ocsmesh import utils
+from ocsmesh import geodesy, utils
 from ocsmesh.internal import MeshData
 
 from ocsmesh.ops.combine_mesh import triangulate_polygon_s
@@ -227,7 +227,7 @@ def quadrangulate_rivermapper_arcs(
 
         # Buffer the overlap slightly to ensure clean cutting
         # Project to UTM for accurate meter-based buffering if needed
-        if overlap_gdf.crs.is_geographic:
+        if not geodesy.is_metric(overlap_gdf.crs):
             utm_crs = utils.estimate_bounds_utm(overlap_gdf.total_bounds,
                                                 overlap_gdf.crs)
             overlap_gdf = overlap_gdf.to_crs(utm_crs).buffer(_buffer_2).to_crs(crs)

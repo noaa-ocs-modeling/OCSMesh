@@ -162,10 +162,10 @@ class HfunMesh(BaseHfun):
         copied in the contructor.
         """
 
-        utm_crs = self._mesh_metric_crs()
-        if utm_crs is not None:
+        calc_crs = self._mesh_metric_crs()
+        if calc_crs is not None:
             transformer = Transformer.from_crs(
-                self.crs, utm_crs, always_xy=True)
+                self.crs, calc_crs, always_xy=True)
             # Since the coord length remains the same values are not
             # refreshed in `meshdata`
             self.mesh.meshdata.coords = np.vstack(
@@ -173,8 +173,8 @@ class HfunMesh(BaseHfun):
                     self.mesh.meshdata.coords[:, 0],
                     self.mesh.meshdata.coords[:, 1]
                     )).T
-            self.mesh.meshdata.crs = utm_crs
-            self._crs = utm_crs
+            self.mesh.meshdata.crs = calc_crs
+            self._crs = calc_crs
 
         return self.mesh.meshdata
 
@@ -206,12 +206,12 @@ class HfunMesh(BaseHfun):
         coord = hfun_msh.coords
 
         transformer = None
-        utm_crs = self._mesh_metric_crs(hfun_msh)
-        if utm_crs is not None:
-            _logger.info('Projecting to utm...')
+        calc_crs = self._mesh_metric_crs(hfun_msh)
+        if calc_crs is not None:
+            _logger.info('Projecting to the metric CRS...')
 
             transformer = Transformer.from_crs(
-                self.crs, utm_crs, always_xy=True)
+                self.crs, calc_crs, always_xy=True)
 
         # Calculate length of all edges based on acquired coords
         _logger.info('Getting length of edges...')
@@ -413,7 +413,7 @@ class HfunMesh(BaseHfun):
         if target_size <= 0:
             raise ValueError("Argument target_size must be greater than zero.")
 
-        utm_crs = self._mesh_metric_crs()
+        calc_crs = self._mesh_metric_crs()
 
         # `pool` may be None (sequential). KDTree still needs a worker count.
         n_workers = 1 if pool is None else pool._processes  # pylint: disable=W0212
@@ -435,10 +435,10 @@ class HfunMesh(BaseHfun):
         # many times (it takes time) and we can't pass
         # transformation object to subtask (cinit issue)
         transformer = None
-        if utm_crs is not None:
+        if calc_crs is not None:
             start2 = time()
             transformer = Transformer.from_crs(
-                self.crs, utm_crs, always_xy=True)
+                self.crs, calc_crs, always_xy=True)
             _logger.info(
                     f"Transform creation took {time() - start2:f}")
             start2 = time()
@@ -559,17 +559,17 @@ class HfunMesh(BaseHfun):
         hfun_values = self.mesh.meshdata.values.copy()
         xy = self.mesh.meshdata.coords.copy()
 
-        utm_crs = self._mesh_metric_crs()
-        if utm_crs is not None:
+        calc_crs = self._mesh_metric_crs()
+        if calc_crs is not None:
             transformer = Transformer.from_crs(
-                self.crs, utm_crs, always_xy=True)
+                self.crs, calc_crs, always_xy=True)
             xy = np.vstack(transformer.transform(xy[:, 0], xy[:, 1])).T
         else:
-            utm_crs = self.crs
+            calc_crs = self.crs
 
         for constraint in constraint_list:
             hfun_values = constraint.apply(
-                    None, hfun_values, locations=xy, crs=utm_crs)
+                    None, hfun_values, locations=xy, crs=calc_crs)
 
         self.mesh.meshdata.values = hfun_values
 

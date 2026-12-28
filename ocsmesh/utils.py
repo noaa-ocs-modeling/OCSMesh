@@ -393,8 +393,14 @@ def _sieve_by_mask(mesh, sieve_mask):
 
 
 def finalize_mesh(mesh, sieve_area=None):
+    """Clean ``mesh`` in place: isolated and duplicate nodes, pinched
+    nodes, and connected parts. ``sieve_area=None`` keeps only the
+    largest connected part (SCHISM needs a single domain) and warns
+    when it removes others; a number removes the parts of at most that
+    area (0 keeps them all)."""
     cleanup_isolates(mesh)
 
+    removed_parts, removed_area, kept_area = 0, 0.0, None
     while True:
         no_op = True
         pinched_nodes = get_pinched_nodes(mesh)
@@ -409,10 +415,23 @@ def finalize_mesh(mesh, sieve_area=None):
         sieve_mask = _get_sieve_mask(mesh, boundary_polys, sieve_area)
         if np.sum(sieve_mask):
             no_op = False
+            if sieve_area is None:
+                areas = sorted(p.area for p in boundary_polys.geoms)
+                removed_parts += len(areas) - 1
+                removed_area += sum(areas[:-1])
+                kept_area = areas[-1]
             _sieve_by_mask(mesh, sieve_mask)
 
         if no_op:
             break
+
+    if removed_parts:
+        warnings.warn(
+            f"finalize_mesh kept the largest connected part of the mesh "
+            f"and removed {removed_parts} smaller one(s) "
+            f"({100 * removed_area / (removed_area + kept_area):.2g}% of "
+            f"the area). Pass sieve=<area> to remove only small parts, "
+            f"or sieve=0 to keep them all.", stacklevel=2)
 
     cleanup_isolates(mesh)
     cleanup_duplicates(mesh)
@@ -1388,14 +1407,18 @@ def project_to_utm(msh: MeshData):
 def mesh_metric_crs(msh: MeshData, metric_crs='auto'):
     """The metric CRS for the whole of ``msh`` (see
     ``ocsmesh.geodesy``), or None when ``msh`` has no CRS or is in a
-    metric CRS already and ``metric_crs`` is not an explicit CRS."""
+    metric CRS already (``geodesy.is_metric``) and ``metric_crs`` is
+    not an explicit CRS."""
 
     crs_explicit = geodesy.explicit(metric_crs)
     if crs_explicit is not None:
         return crs_explicit
-    if getattr(msh, 'crs', None) is None or not msh.crs.is_geographic:
+    if getattr(msh, 'crs', None) is None:
         return None
     coords = msh.coords
+    if not msh.crs.is_geographic:
+        return geodesy.projected_metric_crs(
+            coords[:, 0], coords[:, 1], msh.crs, metric_crs)
     return geodesy.pick_metric_crs(
         coords[:, 0], coords[:, 1], metric_crs,
         utm_crs=estimate_mesh_utm(msh), geo_crs=msh.crs)

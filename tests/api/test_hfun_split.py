@@ -297,12 +297,14 @@ class TestSplitDetection(_TileCase):
         # mapped to it, pieces merged back); add_feature samples them
         # from their start, so the few lines that start elsewhere once
         # merged (a ring cut open at another point) give other sizes
-        # next to them.
+        # next to them. How the pieces merge depends on GEOS: the 99th
+        # percentile is 0.5 % with GEOS 3.14 and 1.2 % with GEOS 3.15
+        # (the same pixels differ, by slightly more).
         ref = self._sizes(self._contour)
         split = self._sizes(self._contour, split_size=170)
         rel = np.abs(split - ref) / ref
         self.assertEqual(np.median(rel), 0.0)
-        self.assertLess(np.percentile(rel, 99), 0.01)
+        self.assertLess(np.percentile(rel, 99), 0.02)
 
     def test_without_halo_seams_look_like_channels(self):
         ref = self._sizes(self._channels()) <= TARGET

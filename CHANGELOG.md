@@ -7,6 +7,9 @@ follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- `utils.finalize_mesh` (and `MeshDriver.run()`) warns when the default
+  `sieve=None` removes parts of the mesh (it keeps the largest connected
+  part, as SCHISM needs one domain); `sieve=0` keeps every part.
 - `metric_crs='auto' | 'utm' | <CRS>` on `Hfun`/`HfunCollector`,
   `HfunRaster`, `HfunMesh`, `MeshDriver` and `Geom.geoseries`: where
   sizes and distances are measured (`ocsmesh.geodesy`). With `'auto'`
@@ -84,6 +87,17 @@ follow [Semantic Versioning](https://semver.org/).
   `Raster.get_channels(..., drop_small=True)` and `utils.channel_min_area`.
 
 ### Fixed
+- `Raster.clip` with a `GeometryCollection` holding a `MultiPolygon`
+  failed (only the collection's direct polygons were kept); every
+  polygon now masks, and a shape with no polygon raises `ValueError`.
+- Inputs in a projected CRS in units other than metres (e.g. US State
+  Plane in US survey feet) were used as if in metres: distances, rates
+  and sizes came out in feet (a feature refinement 2 km away gave 751 m
+  instead of 300 m). They are now projected to a metric CRS chosen from
+  their longitudes and latitudes, like geographic inputs
+  (`geodesy.is_metric`, `geodesy.projected_metric_crs`). A metric
+  projected CRS with a size error above 5% over the domain (e.g. Web
+  Mercator at high latitude) is still used as it is, with a warning.
 - A global DEM (e.g. GEBCO, stored in -180..180) for a domain across 180°
   gave only the part of the domain on one side of 180: `Geom` lost the
   land on the other side, and `Hfun` had no sizes there (`exact` and
