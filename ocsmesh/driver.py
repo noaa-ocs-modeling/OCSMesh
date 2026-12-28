@@ -118,6 +118,15 @@ class MeshDriver:
     def run(self, sieve=None) -> Mesh:
         """
         Run a mesh generation job.
+
+        Parameters
+        ----------
+        sieve : float or None, default=None
+            Connected parts of the mesh to remove (``utils.finalize_mesh``):
+            None keeps only the largest part (SCHISM needs a single
+            domain) and warns when it removes others; a number removes
+            the parts of at most that area (in the calculation CRS, m²
+            for a geographic input); 0 keeps every part.
         """
         shape = self._geom.geoseries(metric_crs=self._metric_crs)
         calc_crs = shape.crs
@@ -131,7 +140,7 @@ class MeshDriver:
         # We need metric units for 'adapt' (Hfun is in meters) and for Gmsh
         # to correctly interpret Hfun values vs Edge lengths.
         if is_input_geographic:
-            _logger.info("Input is Geographic. Projecting to UTM for processing...")
+            _logger.info("Input is geographic. Projecting to the metric CRS for processing...")
             calc_crs = geoseries_metric_crs(shape, self._metric_crs)
             shape = shape.to_crs(calc_crs)
             _logger.info(f"Calculations will be performed in: {calc_crs}")

@@ -28,6 +28,14 @@ the tile or window they work on, which is the most accurate locally.
 Longitudes may be in -180..180 or 0-360; the centre of the domain is
 taken on the shortest arc that holds all its longitudes, so domains
 crossing 180° get the right UTM zone and projection.
+
+Inputs in a projected CRS are used as they are when its axes are in
+metres (``is_metric``); a warning says when its scale error over the
+domain is above ``METRIC_SCALE_WARN`` (e.g. Web Mercator away from
+the equator). A projected CRS in other units (e.g. US survey feet)
+is treated like a geographic one: a metric CRS is chosen from the
+inputs' longitudes and latitudes, so ``hmin``, ``hmax``, distances
+and rates stay in metres.
 """
 
 import logging
@@ -51,6 +59,10 @@ UTM_MAX_ERROR = 0.005
 
 # Points used to measure projection errors
 _N_SAMPLE = 2000
+
+# A metric input CRS whose worst size error over the domain is above
+# this (5%) is used as it is, with a warning
+METRIC_SCALE_WARN = 0.05
 
 MetricCRS = Union[str, CRS, None]
 
@@ -273,7 +285,9 @@ def pick_metric_crs(lon, lat, metric_crs: MetricCRS = AUTO,
 
 def estimate_bounds_utm(bounds, crs='EPSG:4326') -> Optional[CRS]:
     """UTM CRS at the centre of ``bounds`` (in ``crs``), or None when
-    ``crs`` is not geographic (its coordinates are metric already).
+    ``crs`` is metric already (``is_metric``). A projected ``crs`` in
+    other units (e.g. US survey feet) gets the UTM zone of its
+    geographic bounds.
 
     Longitudes may be in -180..180 or 0-360; bounds of rasters stored
     south-up or east-to-west (``y1 < y0``, ``x1 < x0``) are sorted
@@ -284,8 +298,16 @@ def estimate_bounds_utm(bounds, crs='EPSG:4326') -> Optional[CRS]:
     """
 
     in_crs = CRS.from_user_input(crs)
-    if not in_crs.is_geographic:
+    if is_metric(in_crs):
         return None
+    if not in_crs.is_geographic:
+        # projected, not in metres (e.g. US survey feet): the UTM zone
+        # of its longitudes and latitudes
+        ellps = ellps_of(in_crs)
+        bounds = geographic_bounds(in_crs, bounds)
+        in_crs = CRS.from_epsg(4326)
+    else:
+        ellps = ellps_of(in_crs)
     x0, x1 = sorted((float(bounds[0]), float(bounds[2])))
     y0, y1 = sorted((float(bounds[1]), float(bounds[3])))
     if not (-90.0 <= y0 <= y1 <= 90.0 and -180.0 <= x0 and x1 <= 360.0):
@@ -299,14 +321,84 @@ def estimate_bounds_utm(bounds, crs='EPSG:4326') -> Optional[CRS]:
             f"UTM zone fits. Pass metric_crs (e.g. metric_crs='auto' with "
             f"the domain's points, or a CRS such as 'EPSG:3338').")
     lon, lat = bounds_center((x0, y0, x1, y1))
-    return utm_crs_at(lon, lat, ellps_of(in_crs))
+    return utm_crs_at(lon, lat, ellps)
+
+
+def is_metric(crs) -> bool:
+    """True for a projected CRS whose horizontal axes are in metres:
+    OCSMesh uses its coordinates as metres. False for a geographic CRS
+    and for a projected one in other units (e.g. US survey feet)."""
+
+    crs = CRS.from_user_input(crs)
+    if crs.is_geographic:
+        return False
+    horizontal = crs
+    if crs.is_compound and crs.sub_crs_list:
+        horizontal = crs.sub_crs_list[0]
+    axes = horizontal.axis_info[:2]
+    return bool(axes) and all(
+        abs((axis.unit_conversion_factor or 0.0) - 1.0) < 1e-9
+        for axis in axes)
+
+
+def metres_per_unit(crs) -> float:
+    """Metres per unit of the horizontal axes of projected ``crs`` (1
+    when unknown)."""
+
+    crs = CRS.from_user_input(crs)
+    if crs.is_compound and crs.sub_crs_list:
+        crs = crs.sub_crs_list[0]
+    axes = crs.axis_info
+    return float(axes[0].unit_conversion_factor or 1.0) if axes else 1.0
+
+
+def projected_metric_crs(x, y, crs, metric_crs: MetricCRS = AUTO,
+                         bounds=None) -> Optional[CRS]:
+    """The metric CRS of points ``(x, y)`` in projected ``crs``.
+
+    None for a metric ``crs``: the coordinates are used as metres, with
+    a warning when its worst size error over the points is above
+    ``METRIC_SCALE_WARN``. For a projected ``crs`` in other units (e.g.
+    US survey feet), the metric CRS chosen from the points' longitudes
+    and latitudes, as for a geographic input (``pick_metric_crs``;
+    ``bounds`` in ``crs`` stand in for points when there are none). An
+    explicit ``metric_crs`` is for the caller to apply first.
+    """
+
+    crs = CRS.from_user_input(crs)
+    x = np.asarray(x, dtype=float).ravel()
+    y = np.asarray(y, dtype=float).ravel()
+    if x.size:
+        lon, lat = lonlat_of(np.column_stack([x, y]), crs)
+        lon, lat = sample_points(lon, lat)
+    else:
+        lon = lat = np.empty(0)
+    if is_metric(crs):
+        if lon.size:
+            err, _ = scale_error(crs, lon, lat, rescale=False)
+            if np.isfinite(err) and err > METRIC_SCALE_WARN:
+                warnings.warn(
+                    f"Coordinates in {crs.name} are used as metres, but "
+                    f"its size error over this domain is up to "
+                    f"{100 * err:.0f}%: sizes, distances and rates will "
+                    f"be off by as much. Pass metric_crs (e.g. 'auto') "
+                    f"to work in a better suited CRS.", stacklevel=2)
+        return None
+    if lon.size == 0:
+        if bounds is None:
+            return None
+        return estimate_bounds_utm(bounds, crs)
+    west, east = lon_arc(lon)
+    utm_crs = estimate_bounds_utm(
+        (west, float(np.min(lat)), east, float(np.max(lat))), 'EPSG:4326')
+    return pick_metric_crs(lon, lat, metric_crs, utm_crs=utm_crs)
 
 
 def local_metric_crs(bounds, crs, metric_crs: MetricCRS = None
                      ) -> Optional[CRS]:
     """The metric CRS of a tile-local step on ``bounds`` (in ``crs``):
     an explicit ``metric_crs``, else the UTM zone of ``bounds`` (None
-    when ``crs`` is metric already)."""
+    when ``crs`` is metric already, ``is_metric``)."""
 
     crs_explicit = explicit(metric_crs)
     if crs_explicit is not None:

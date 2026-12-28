@@ -1453,9 +1453,16 @@ class Raster:
         if isinstance(geom, Polygon):
             geom = MultiPolygon([geom])
         elif not isinstance(geom, MultiPolygon):
-            geom = MultiPolygon([
-                g for g in shapely.get_parts(geom)
-                if isinstance(g, Polygon)])
+            # A GeometryCollection (e.g. from an intersection, or parts
+            # of different kinds after the alignment above): only its
+            # polygons can mask, those inside a MultiPolygon included
+            polys = [p for part in shapely.get_parts(geom)
+                     for p in shapely.get_parts(part)
+                     if isinstance(p, Polygon) and not p.is_empty]
+            if not polys:
+                raise ValueError(
+                    f"Nothing to clip to: {geom.geom_type} has no polygon.")
+            geom = MultiPolygon(polys)
         # Without a declared nodata value, rasterio fills the pixels
         # outside the shape with 0, which then reads as valid sea-level
         # data. Declare one so they are masked like any other nodata.
@@ -1645,21 +1652,21 @@ class Raster:
 
         multipoly = self.get_multipolygon(zmax=level)
 
-        utm_crs = geodesy.local_metric_crs(
+        local_crs = geodesy.local_metric_crs(
             self.get_bbox().bounds, self.crs, metric_crs)
 
-        if utm_crs is not None:
+        if local_crs is not None:
             transformer = Transformer.from_crs(
-                self.src.crs, utm_crs, always_xy=True)
+                self.src.crs, local_crs, always_xy=True)
             multipoly = ops.transform(transformer.transform, multipoly)
         channels = utils.get_polygon_channels(
                 multipoly, width, simplify=tolerance, drop_small=drop_small)
         if channels is None:
             return None
 
-        if utm_crs is not None:
+        if local_crs is not None:
             transformer = Transformer.from_crs(
-                utm_crs, self.src.crs, always_xy=True)
+                local_crs, self.src.crs, always_xy=True)
             channels = ops.transform(transformer.transform, channels)
             if self.crs.is_geographic:
                 # PROJ gives -180..180 back: channels of a raster in

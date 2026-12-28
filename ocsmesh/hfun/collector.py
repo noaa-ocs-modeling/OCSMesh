@@ -4099,9 +4099,9 @@ class HfunCollector(BaseHfun):
         x0, y0 = np.min(all_bounds[:, [0, 1]], axis=0)
         x1, y1 = np.max(all_bounds[:, [2, 3]], axis=0)
 
-        utm_crs = self._domain_metric_crs(all_bounds)
+        domain_crs = self._domain_metric_crs(all_bounds)
         transformer = Transformer.from_crs(
-                'EPSG:4326', utm_crs, always_xy=True)
+                'EPSG:4326', domain_crs, always_xy=True)
 
         # If it's the full earth, then the spaces are at least 1/2 deg
         xs = np.linspace(x0, x1, 720)
@@ -4119,7 +4119,7 @@ class HfunCollector(BaseHfun):
             # Pixel size in the big raster's CRS: the raster's own
             # pixel size (in its own CRS units, degrees or metres)
             # scaled by the ratio of its extent in the two CRSs.
-            bnd1 = hfun_in.get_bbox(crs=utm_crs).bounds
+            bnd1 = hfun_in.get_bbox(crs=domain_crs).bounds
             dim1 = np.max([bnd1[2] - bnd1[0], bnd1[3] - bnd1[1]])
             bnd2 = hfun_in.get_bbox(crs=hfun_in.raster.crs).bounds
             dim2 = np.max([bnd2[2] - bnd2[0], bnd2[3] - bnd2[1]])
@@ -4156,7 +4156,7 @@ class HfunCollector(BaseHfun):
                 'dtype': np.float32,
                 'width': shape0,
                 'height': shape1,
-                'crs': utm_crs,
+                'crs': domain_crs,
                 'transform': transform,
                 'count': 1,
         }

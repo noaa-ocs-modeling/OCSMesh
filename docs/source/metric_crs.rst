@@ -49,6 +49,20 @@ US Atlantic (98W-60W)      6.97%       stereographic           2.59%
 South Pacific (160E-150W)  12.2%       LCC                     1.21%
 =========================  ==========  ======================  ======
 
+Inputs in a projected CRS
+-------------------------
+
+A projected CRS whose axes are in metres (UTM, EPSG:3338, ...) is used
+as it is: its coordinates are taken as metres. If its worst size error
+over the domain is above 5% (for example Web Mercator, EPSG:3857, away
+from the equator), OCSMesh warns, since sizes, distances and rates are
+then off by as much; pass ``metric_crs`` to work in a better suited CRS.
+A projected CRS in other units (for example US State Plane in US survey
+feet) is handled like a geographic input: the metric CRS is chosen from
+the inputs' longitudes and latitudes, so ``hmin``, ``hmax``, distances
+and rates stay in metres. ``geodesy.is_metric(crs)`` tells the two
+apart.
+
 Domains across 180°
 -------------------
 

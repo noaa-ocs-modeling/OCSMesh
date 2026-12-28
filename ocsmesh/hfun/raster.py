@@ -113,7 +113,9 @@ def _within_reach(geoms: list, bounds, crs, reach_m: Optional[float]
             return geoms
         pad_x = reach_m / (111_000.0 * math.cos(math.radians(lat)))
     else:
-        pad_x = pad_y = reach_m
+        # in the CRS's own units (e.g. US survey feet)
+        pad_x = pad_y = reach_m / (
+            geodesy.metres_per_unit(crs) if crs is not None else 1.0)
     box = shapely.bounds(np.asarray(geoms, dtype=object))
     keep = ((box[:, 0] <= east + pad_x) & (box[:, 2] >= west - pad_x)
             & (box[:, 1] <= north + pad_y) & (box[:, 3] >= south - pad_y))
@@ -361,13 +363,16 @@ class HfunRaster(BaseHfun, Raster):
 
     def _raster_metric_crs(self, coords):
         """Metric CRS of the whole raster, chosen from ``coords`` (in
-        the raster's CRS); None when the raster is metric already and
-        no CRS is given explicitly."""
+        the raster's CRS); None when the raster is metric already
+        (``geodesy.is_metric``) and no CRS is given explicitly."""
         crs_explicit = geodesy.explicit(self._metric_crs)
         if crs_explicit is not None:
             return crs_explicit
         if not self.crs.is_geographic:
-            return None
+            coords = np.asarray(coords, dtype=float).reshape(-1, 2)
+            return geodesy.projected_metric_crs(
+                coords[:, 0], coords[:, 1], self.crs, self._metric_crs,
+                bounds=self.get_bbox().bounds)
         utm_crs = geodesy.estimate_bounds_utm(
             self.get_bbox().bounds, self.crs)
         if len(coords) == 0:
@@ -478,7 +483,7 @@ class HfunRaster(BaseHfun, Raster):
             _logger.debug(f"Processing window {i_win+1}/{len(iter_windows)}")
 
             x0, y0, x1, y1 = self.get_window_bounds(win)
-            win_utm_crs = self._local_metric_crs((x0, y0, x1, y1))
+            win_crs = self._local_metric_crs((x0, y0, x1, y1))
 
             # --- Stride Logic (Optional Optimization) ---
             # If stride is provided, we read a subset of data to save memory
@@ -549,17 +554,17 @@ class HfunRaster(BaseHfun, Raster):
                 sub_xy = full_xy[::step, ::step, :].reshape(-1, 2)
                 rast_coords = sub_xy
 
-                if win_utm_crs is not None:
+                if win_crs is not None:
                     # We have to project the subsampled points
-                    transformer = Transformer.from_crs(self.crs,win_utm_crs,
+                    transformer = Transformer.from_crs(self.crs,win_crs,
                                                        always_xy=True)
                     xt, yt = transformer.transform(rast_coords[:, 0],
                                                    rast_coords[:, 1])
                     rast_coords = np.column_stack((xt, yt))
             else:
                 rast_coords = self.get_xy(win)
-                if win_utm_crs is not None:
-                    rast_coords = np.array(self.get_xy_memcache(win, win_utm_crs))
+                if win_crs is not None:
+                    rast_coords = np.array(self.get_xy_memcache(win, win_crs))
 
             # Get Values
             _logger.info('Building sizing values...')
@@ -604,8 +609,8 @@ class HfunRaster(BaseHfun, Raster):
                 ]),
                 crs=self.crs
             )
-            if win_utm_crs is not None:
-                bbox_poly = bbox_poly.to_crs(win_utm_crs)
+            if win_crs is not None:
+                bbox_poly = bbox_poly.to_crs(win_crs)
 
             _logger.info('Building initial geom done.')
             _logger.info(f'Hfun-raster prep took {time()-start}.')
@@ -616,7 +621,7 @@ class HfunRaster(BaseHfun, Raster):
                 coords=rast_coords,
                 tria=rast_tria.reshape(-1, 3) if rast_tria is not None else None,
                 values=rast_values,
-                crs=self.crs if win_utm_crs is None else win_utm_crs
+                crs=self.crs if win_crs is None else win_crs
             )
 
             # Call Engine
@@ -632,8 +637,8 @@ class HfunRaster(BaseHfun, Raster):
             utils.interpolate(win_sizes, win_optim_sizes, **kwargs)
 
             # Reproject result
-            if win_utm_crs is not None:
-                win_optim_sizes.crs = win_utm_crs
+            if win_crs is not None:
+                win_optim_sizes.crs = win_crs
                 utils.reproject(win_optim_sizes, self.crs)
 
             # Collect results
@@ -655,13 +660,13 @@ class HfunRaster(BaseHfun, Raster):
 
         # Final projection to the metric CRS of the whole raster
         output_crs = self.crs
-        utm_crs = self._raster_metric_crs(output_coords)
-        if utm_crs is not None and not utm_crs.equals(self.crs):
-            transformer = Transformer.from_crs(self.crs, utm_crs, always_xy=True)
+        calc_crs = self._raster_metric_crs(output_coords)
+        if calc_crs is not None and not calc_crs.equals(self.crs):
+            transformer = Transformer.from_crs(self.crs, calc_crs, always_xy=True)
             output_coords = np.vstack(
                 transformer.transform(output_coords[:, 0], output_coords[:, 1])
             ).T
-            output_crs = utm_crs
+            output_crs = calc_crs
 
         return MeshData(
             coords=output_coords,
@@ -827,14 +832,14 @@ class HfunRaster(BaseHfun, Raster):
 
 
                 # Get locations
-                utm_crs = self._local_metric_crs(
+                local_crs = self._local_metric_crs(
                         self.get_window_bounds(window))
 
-                if utm_crs is not None:
-                    xy = self.get_xy_memcache(window, utm_crs)
+                if local_crs is not None:
+                    xy = self.get_xy_memcache(window, local_crs)
                 else:
-                    # Technically it means that crs is not geographic!
-                    utm_crs = self.crs
+                    # None: the CRS is metric already (geodesy.is_metric)
+                    local_crs = self.crs
                     xy = self.get_xy(window)
 
 
@@ -842,7 +847,7 @@ class HfunRaster(BaseHfun, Raster):
                 _logger.debug(f'Processing window {i+1}/{tot}.')
                 for constraint in constraint_list:
                     hfun_values = constraint.apply(
-                            rast_values, hfun_values, locations=xy, crs=utm_crs)
+                            rast_values, hfun_values, locations=xy, crs=local_crs)
                 hfun_values[nodata] = original
 
                 # Apply global constraints
@@ -1501,7 +1506,7 @@ class HfunRaster(BaseHfun, Raster):
             tot = len(iter_windows)
             for i, window in enumerate(iter_windows):
                 _logger.debug(f'Processing window {i+1}/{tot}.')
-                utm_crs = self._local_metric_crs(
+                local_crs = self._local_metric_crs(
                         self.get_window_bounds(window))
 
                 _logger.info('Repartitioning features...')
@@ -1532,10 +1537,10 @@ class HfunRaster(BaseHfun, Raster):
                 # many times (it takes time) and we can't pass
                 # transformation object to subtask (cinit issue)
                 transformer = None
-                if utm_crs is not None:
+                if local_crs is not None:
                     start2 = time()
                     transformer = Transformer.from_crs(
-                        self.src.crs, utm_crs, always_xy=True)
+                        self.src.crs, local_crs, always_xy=True)
                     _logger.info(
                             f"Transform creation took {time() - start2:f}")
                     start2 = time()
@@ -1582,8 +1587,8 @@ class HfunRaster(BaseHfun, Raster):
                 start = time()
                 tree = cKDTree(np.array(points))
                 _logger.info(f'Generating KDTree took {time()-start}.')
-                if utm_crs is not None:
-                    xy = self.get_xy_memcache(window, utm_crs)
+                if local_crs is not None:
+                    xy = self.get_xy_memcache(window, local_crs)
                 else:
                     xy = self.get_xy(window)
 
@@ -1765,10 +1770,10 @@ class HfunRaster(BaseHfun, Raster):
                 _logger.debug(f'Processing window {i+1}/{tot}.')
 
                 x0, y0, x1, y1 = self.get_window_bounds(window)
-                utm_crs = self._local_metric_crs((x0, y0, x1, y1))
-                if utm_crs is not None:
+                local_crs = self._local_metric_crs((x0, y0, x1, y1))
+                if local_crs is not None:
                     transformer = Transformer.from_crs(
-                            self.crs, utm_crs, always_xy=True)
+                            self.crs, local_crs, always_xy=True)
                     (x0, x1), (y0, y1) = transformer.transform(
                             [x0, x1], [y0, y1])
                     dx = np.diff(np.linspace(x0, x1, window.width))[0]
